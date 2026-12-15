@@ -350,12 +350,32 @@ const SAMPLE=()=>({stage:{w:12,d:8,h:1.2,c:'#6b7280'},sheet:defSheet(),cotas:[],
  mk(13,'luz','Beam 1',-1.5,-3.85,5.21,.32,.3,.5,{model:'beam',on:6,c:'#1c1c1c'}),mk(14,'luz','Beam 2',1.5,-3.85,5.21,.32,.3,.5,{model:'beam',on:6,c:'#1c1c1c'}),
  mk(15,'luz','Wash 1',-4,-3.85,5.19,.42,.36,.52,{model:'wash',on:6,c:'#1c1c1c'}),mk(16,'luz','Wash 2',4,-3.85,5.19,.42,.36,.52,{model:'wash',on:6,c:'#1c1c1c'}),
  mk(17,'parlante','Line array izquierdo',-7.3,-3.4,4,1,.6,3,{model:'linearray',n:8,splay:3,c:'#1c1c1c'}),mk(18,'parlante','Line array derecho',7.3,-3.4,4,1,.6,3,{model:'linearray',n:8,splay:3,c:'#1c1c1c'})]});
+/* Los proyectos pueden venir de archivos .csm de otras personas: todo se limpia y se valida
+   (números como números, colores como colores) para que nada raro termine dentro de la página. */
+const numOr=(v,d,lo=-1e4,hi=1e4)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+const colOr=(v,d)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:d;
+const strOr=(v,d,max=80)=>typeof v==='string'?v.slice(0,max):d;
 function migrate(s){
- if(!s||!s.stage||!Array.isArray(s.items))return null;
- s.stage.c=s.stage.c||'#6b7280';s.cotas=Array.isArray(s.cotas)?s.cotas:[];s.sheet=Object.assign(defSheet(),s.sheet||{});
- s.items=s.items.filter(i=>T[i.type]||i.type==='torre');
- for(const i of s.items){if(i.type==='torre')i.type='truss';if(i.type==='persona'){i.model=MODELS[i.model]?i.model:'parado';fixPerson(i)}if(i.type==='parlante'&&!PARL[i.model])i.model='caja';if(i.type==='luz'&&!LUCES[i.model])i.model='beam';}
- return s}
+ if(!s||typeof s!=='object'||!s.stage||typeof s.stage!=='object'||!Array.isArray(s.items))return null;
+ const st=s.stage,out={stage:{w:numOr(st.w,12,.5,200),d:numOr(st.d,8,.5,200),h:numOr(st.h,1.2,.1,20),c:colOr(st.c,'#6b7280')}};
+ const sh=s.sheet&&typeof s.sheet==='object'?s.sheet:{},ds=defSheet();
+ out.sheet={titulo:strOr(sh.titulo,ds.titulo),cliente:strOr(sh.cliente,''),lugar:strOr(sh.lugar,''),fecha:strOr(sh.fecha,ds.fecha,10),dibujo:strOr(sh.dibujo,''),rev:strOr(sh.rev,'1',10),notas:strOr(sh.notas,'',2000),papel:sh.papel==='A3'?'A3':'A4',ver3d:sh.ver3d!==false,mat:sh.mat!==false,cotas:sh.cotas!==false};
+ if(typeof s.bomEdit==='string')out.bomEdit=s.bomEdit.slice(0,5000);
+ const pt=p=>Array.isArray(p)?[numOr(p[0],0),numOr(p[1],0)]:[0,0];
+ out.cotas=(Array.isArray(s.cotas)?s.cotas:[]).filter(c=>c&&typeof c==='object').slice(0,500).map((c,k)=>({id:'c'+(String(c.id).replace(/[^a-z0-9]/gi,'').slice(0,20)||k),a:pt(c.a),b:pt(c.b)}));
+ const seen=new Set();out.items=[];
+ for(const i of s.items.slice(0,2000)){
+  if(!i||typeof i!=='object')continue;
+  const type=i.type==='torre'?'truss':i.type;if(!T[type])continue;
+  let id=Math.floor(numOr(i.id,0,0,1e9));while(!id||seen.has(id))id=seen.size+1+Math.floor(Math.random()*1e6);seen.add(id);
+  const o={id,type,name:strOr(i.name,T[type].n,40),x:numOr(i.x,0),y:numOr(i.y,0),z:numOr(i.z,0,0,100),w:numOr(i.w,T[type].w,.05,200),d:numOr(i.d,T[type].d,.05,200),h:numOr(i.h,T[type].h,.05,100),rot:numOr(i.rot,0,0,359),c:colOr(i.c,T[type].c)};
+  if(i.rx!=null)o.rx=numOr(i.rx,0,-180,180);if(i.rz!=null)o.rz=numOr(i.rz,0,-180,180);
+  if(type==='persona'){o.model=MODELS[i.model]?i.model:'parado';fixPerson(o)}
+  if(type==='parlante'){o.model=PARL[i.model]?i.model:'caja';if(o.model==='linearray'){o.n=Math.round(numOr(i.n,8,1,24));o.splay=numOr(i.splay,3,0,15)}}
+  if(type==='luz'){o.model=LUCES[i.model]?i.model:'beam';o.on=i.on==null?null:Math.floor(numOr(i.on,0,0,1e9))||null}
+  if(type==='pantalla'&&i.tc!=null)o.tc=strOr(i.tc,'',40);
+  out.items.push(o)}
+ return out}
 
 let S=null,sel=[],hist=[],fut=[],mode='planta',showLabels=true,magnet=true,showCotas=true,curTab='med',selCota=null,ctool=false;
 try{S=migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
