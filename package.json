@@ -59,7 +59,15 @@
     "dmg": {
       "artifactName": "Charly-Stage-Maker-${version}-mac-${arch}.${ext}",
       "title": "Charly Stage Maker"
-    }
+    },
+    "fileAssociations": [
+      {
+        "ext": "csm",
+        "name": "Proyecto Charly Stage Maker",
+        "description": "Proyecto de Charly Stage Maker",
+        "role": "Editor"
+      }
+    ]
   },
   "dependencies": {
     "electron-updater": "^6.8.11"

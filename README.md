@@ -16,9 +16,15 @@ La app queda con un acceso directo en el escritorio.
 
 1. Descargar el .dmg: `mac-arm64` para Mac con chip Apple (M1, M2, M3, M4) o `mac-x64` para Mac con Intel.
 2. Abrirlo y arrastrar **Charly Stage Maker** a la carpeta Aplicaciones.
-3. La primera vez, macOS no la deja abrir porque no está firmada por Apple: ir a **Configuración del Sistema → Privacidad y seguridad** y tocar **Abrir de todos modos**.
+3. Abrirla **desde Aplicaciones** (no desde el .dmg). La primera vez macOS la frena porque no está firmada por Apple: ir a **Configuración del Sistema → Privacidad y seguridad** y tocar **Abrir de todos modos**.
 
-En Mac la app avisa cuando hay una versión nueva y abre esta página para descargarla (instalar sola requiere el certificado pago de Apple).
+Eso se hace **una sola vez**: al abrirse, la app se saca la marca de "descargado de internet" y macOS no vuelve a preguntar. Las actualizaciones las descarga e instala la propia app, así que tampoco vuelven a preguntar.
+
+Si igual sigue preguntando, en la app Terminal se puede correr una vez:
+
+```
+xattr -dr com.apple.quarantine "/Applications/Charly Stage Maker.app"
+```
 
 ## Actualizaciones
 

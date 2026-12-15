@@ -191,7 +191,7 @@ pre{background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;f
       <h2>En el plano</h2>
       <ul id="list"></ul>
     </section>
-    <input type="file" id="file" accept=".json,application/json">
+    <input type="file" id="file" accept=".csm,.json">
   </aside>
   <div id="view">
     <div id="msg">Cargando…</div>
@@ -293,6 +293,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const KEY='planificador-tarimas-v1';
+let pendingOpen=null;window.charlyOpen=t=>{pendingOpen=t};
 let CFG={theme:'auto',step:.1,magnet:true};try{Object.assign(CFG,JSON.parse(localStorage.getItem('charly-config'))||{})}catch(e){}
 
 const ICON={
@@ -873,8 +874,9 @@ const H={
  new(){modal('¿Empezar de cero?','<p>Se borran todos los elementos y queda solo el escenario. Puedes volver atrás con Deshacer.</p>',['<button class="primary" id="doNew">Sí, empezar de cero</button>'])},
  doNew(){snapshot();S={stage:{...S.stage},sheet:S.sheet,items:[],cotas:[]};selCota=null;sel=[];closeModal();commit()},
  sample(){snapshot();S=SAMPLE();nid=19;sel=[];commit();setMode(mode)},
- savef(){modal('Guardar proyecto','<p>Descarga el archivo para guardarlo o mandarlo. Después lo abres con “Abrir archivo”.</p><p class="note">Si no descarga, copia el texto y guárdalo en un archivo llamado escenario.json.</p>',['<button class="primary" id="dljson">Descargar archivo</button>','<button id="copyjson">Copiar texto</button>'])},
- dljson(b){saveFile('escenario.json',JSON.stringify(S,null,1),b,'Descargar archivo')},
+ savef(){if(LOCAL){saveFile(fname()+'.csm',csmText(),{textContent:''},'');return}
+  modal('Guardar proyecto','<p>Descarga el archivo para guardarlo o mandarlo. Después lo abres con “Abrir archivo”.</p><p class="note">En la app de escritorio se guarda como archivo <b>.csm</b> de Charly Stage Maker.</p>',['<button class="primary" id="dljson">Descargar archivo</button>','<button id="copyjson">Copiar texto</button>'])},
+ dljson(b){saveFile(fname()+'.json',csmText(),b,'Descargar archivo')},
  copyjson(b){copy(JSON.stringify(S),b)},
  openf(){$('#file').click()},
  async pdf(b){b.disabled=true;b.textContent='Preparando…';
@@ -923,7 +925,7 @@ document.addEventListener('change',e=>{
    const mm=/^(.+) \d+$/.exec(it.name);if(mm&&shorts.has(mm[1])){it.name='';it.name=nextName(m.s)}}
   commit()}
  else if(t.id==='f-orient'){snapshot();for(const it of selItems())if(it.type==='truss'){const L=Math.max(it.w,it.d,it.h),sz=Math.min(it.w,it.d,it.h);if(t.value==='v'){it.h=L;it.w=it.d=sz;it.z=0}else{it.w=L;it.d=it.h=sz;if(it.z<.01)it.z=5.71}}commit()}
- else if(t.id==='file'&&t.files[0]){t.files[0].text().then(txt=>{try{const n=migrate(JSON.parse(txt));if(!n)throw 0;snapshot();S=n;nid=S.items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=[];commit();setMode(mode)}catch(_){modal('No se pudo abrir','<p>Ese archivo no es un proyecto de este planificador.</p>')}t.value=''})}
+ else if(t.id==='file'&&t.files[0]){t.files[0].text().then(txt=>{openText(txt);t.value=''})}
 });
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&openMenu>=0){openMenu=-1;renderMenu();return}
@@ -1018,7 +1020,15 @@ function renderMenu(){
 $('#menubar').addEventListener('mouseover',e=>{const b=e.target.closest('.mtop');if(b&&openMenu>=0&&+b.dataset.mi!==openMenu){openMenu=+b.dataset.mi;renderMenu()}});
 magnet=CFG.magnet;$('#magnet').setAttribute('aria-pressed',magnet);applyCfg();renderMenu();
 
+/* ---------- archivo .csm (Charly Stage Maker) ---------- */
+function csmText(){return JSON.stringify({formato:'Charly Stage Maker',tipo:'csm',version:1,guardado:new Date().toISOString(),proyecto:S},null,1)}
+function openText(txt){
+ try{const o=JSON.parse(txt),n=migrate(o&&o.proyecto?o.proyecto:o);if(!n)throw 0;
+  snapshot();S=n;nid=S.items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=[];selCota=null;commit();setMode(mode);setMain('dis')}
+ catch(_){modal('No se pudo abrir','<p>Ese archivo no es un proyecto de Charly Stage Maker (.csm).</p>')}}
+
 normalize();setMode('planta');refresh();
+window.charlyOpen=openText;if(pendingOpen){openText(pendingOpen);pendingOpen=null}
 (function loop(){requestAnimationFrame(loop);if(controls)controls.update();if(!document.body.classList.contains('pdf'))R.render(scene,cam)})();
 }
 }
