@@ -7,10 +7,18 @@ Planificador de escenarios para eventos: tarimas, truss, pantallas LED con testc
 ## Instalar
 
 1. Entrar a la página **Releases** de este repositorio.
-2. Descargar `Charly Stage Maker Setup X.Y.Z.exe` y abrirlo.
+2. Descargar `Charly-Stage-Maker-Setup-X.Y.Z.exe` y abrirlo.
 3. Si Windows muestra "Windows protegió su PC", tocar **Más información → Ejecutar de todas formas** (pasa porque el programa no está firmado; es una sola vez).
 
 La app queda con un acceso directo en el escritorio.
+
+### Mac
+
+1. Descargar el .dmg: `mac-arm64` para Mac con chip Apple (M1, M2, M3, M4) o `mac-x64` para Mac con Intel.
+2. Abrirlo y arrastrar **Charly Stage Maker** a la carpeta Aplicaciones.
+3. La primera vez, macOS no la deja abrir porque no está firmada por Apple: ir a **Configuración del Sistema → Privacidad y seguridad** y tocar **Abrir de todos modos**.
+
+En Mac la app avisa cuando hay una versión nueva y abre esta página para descargarla (instalar sola requiere el certificado pago de Apple).
 
 ## Actualizaciones
 

@@ -78,6 +78,18 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--a
 body.pdf #view,body.pdf #left,body.pdf #dpanel,body.pdf #views,body.pdf #undos{display:none}
 body.pdf #sheetv{display:block}body.pdf #sheetf{display:block}
 body.pdf main{grid-template-columns:minmax(0,1fr) 340px}
+#menubar{display:flex;gap:2px;padding:3px 8px;background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:20;flex-wrap:wrap}
+.mwrap{position:relative}
+.mtop{min-height:34px;padding:0 12px;border:0;background:none;font-weight:600;font-size:15px;border-radius:6px}
+.mtop:hover,.mtop[aria-expanded=true]{background:var(--soft);border-color:transparent}
+.mdrop{position:absolute;top:calc(100% + 2px);left:0;min-width:290px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.22);padding:6px;z-index:30}
+.mdrop button{display:flex;width:100%;justify-content:space-between;gap:24px;min-height:40px;border:0;background:none;font-weight:400;font-size:15px;padding:0 10px;border-radius:6px;text-align:start}
+.mdrop button:hover:not(:disabled){background:var(--acc);color:var(--on)}
+.mdrop button:hover:not(:disabled) kbd{color:inherit}
+.mdrop .ck{display:inline-block;width:20px}
+.mdrop kbd{color:var(--mut);font:inherit;font-size:13px;white-space:nowrap}
+.mdrop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.keys td{padding:5px 12px 5px 0;vertical-align:top}.keys td:first-child{white-space:nowrap;font-weight:700}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:9}
 #modal[hidden]{display:none}
 .box{background:var(--panel);border-radius:14px;padding:20px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
@@ -89,6 +101,7 @@ pre{background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;f
 </style>
 </head>
 <body>
+<nav id="menubar" role="menubar" aria-label="Menú"></nav>
 <header>
   <h1 class="brand"><svg viewBox="0 0 240 240" aria-hidden="true">
   <defs>
@@ -178,15 +191,7 @@ pre{background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;f
       <h2>En el plano</h2>
       <ul id="list"></ul>
     </section>
-    <section>
-      <h2>Proyecto</h2>
-      <div class="grid2">
-        <button id="new">Nuevo</button><button id="sample">Ejemplo</button>
-        <button id="savef">Guardar archivo</button><button id="openf">Abrir archivo</button>
-      </div>
-      <input type="file" id="file" accept=".json,application/json">
-      <p class="note" style="margin-top:8px">Se guarda solo en este navegador.</p>
-    </section>
+    <input type="file" id="file" accept=".json,application/json">
   </aside>
   <div id="view">
     <div id="msg">Cargando…</div>
@@ -211,7 +216,7 @@ pre{background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;f
         <p class="note">Con Shift o Ctrl apretado eliges varias cosas a la vez.</p>
         <button id="allt" style="width:100%">Elegir todas las tarimas</button>
         <h3 style="margin-top:20px">Teclado</h3>
-        <p class="note">Flechas: mover 10 cm (con Shift, 1 m)<br>Supr: borrar · Ctrl+D: duplicar<br>Ctrl+Z: deshacer · Esc: soltar<br>V: seleccionar · C: cota</p>
+        <p class="note">Flechas: mover 10 cm (con Shift, 1 m)<br>Supr: borrar · Ctrl+D: duplicar<br>Ctrl+Z: deshacer · Esc: soltar<br>V: seleccionar · C: cota<br>Todos los atajos: menú Ayuda</p>
       </div>
       <div id="cprops" hidden>
         <h2 style="font-size:20px;color:var(--ink)">Cota</h2>
@@ -288,6 +293,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const KEY='planificador-tarimas-v1';
+let CFG={theme:'auto',step:.1,magnet:true};try{Object.assign(CFG,JSON.parse(localStorage.getItem('charly-config'))||{})}catch(e){}
 
 const ICON={
  tarima:'<rect x="4" y="8" width="32" height="7" rx="1"/><path d="M7 15v7M33 15v7M20 15v7"/>',
@@ -357,8 +363,9 @@ let nid=S.items.reduce((m,i)=>Math.max(m,i.id),0)+1;
 const get=id=>S.items.find(i=>i.id===id),selItems=()=>sel.map(get).filter(Boolean),isStage=()=>sel[0]==='stage';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function snapshot(){hist.push(JSON.stringify(S));if(hist.length>150)hist.shift();fut=[]}
-function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());sel=sel.filter(i=>i==='stage'||get(i));commit()}
-function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());sel=sel.filter(i=>i==='stage'||get(i));commit()}
+let doCommit=()=>{};
+function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());sel=sel.filter(i=>i==='stage'||get(i));selCota=null;doCommit()}
+function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());sel=sel.filter(i=>i==='stage'||get(i));selCota=null;doCommit()}
 function nextName(base){let n=1;const names=new Set(S.items.map(i=>i.name));while(names.has(base+' '+n))n++;return base+' '+n}
 
 const fp=it=>{const r=it.rot*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));return{w:it.w*c+it.d*s,d:it.w*s+it.d*c}};
@@ -763,6 +770,7 @@ function refresh(){
  fillProps();$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;
 }
 function commit(){normalize();save();refresh();if(document.body.classList.contains('pdf'))preview()}
+doCommit=commit;
 
 /* ---------- materiales ---------- */
 function bomLines(){
@@ -846,7 +854,7 @@ const H={
  undo,redo,
  fit(){setMode(mode)},
  labels(b){showLabels=!showLabels;b.setAttribute('aria-pressed',showLabels);rebuild()},
- magnet(b){magnet=!magnet;b.setAttribute('aria-pressed',magnet)},
+ magnet(b){magnet=!magnet;b.setAttribute('aria-pressed',magnet);CFG.magnet=magnet;applyCfg()},
  cotas(b){showCotas=!showCotas;b.setAttribute('aria-pressed',showCotas);rebuild()},
  tsel(){if(ctool)H.cotatool()},
  tcota(){if(!ctool)H.cotatool()},
@@ -879,7 +887,10 @@ const H={
  mclose:closeModal
 };
 document.addEventListener('click',e=>{
+ if(openMenu>=0&&!e.target.closest('#menubar')){openMenu=-1;renderMenu()}
  const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+ if(ds.mi!==undefined){openMenu=openMenu===+ds.mi?-1:+ds.mi;renderMenu();return}
+ if(ds.mj){const[i,j]=ds.mj.split(':').map(Number);openMenu=-1;renderMenu();MENU[i][1][j].f();return}
  if(ds.k&&ds.s){if(isStage())return setStage(ds.k,S.stage[ds.k]+(ds.k==='h'?.1:.5)*+ds.s);if(!sel.length)return;snapshot();for(const it of selItems())it[ds.k]=clampK(ds.k,it[ds.k]+STEP[ds.k]*+ds.s);commit()}
  else if(ds.add)add(ds.add);
  else if(ds.act)act(ds.act);
@@ -915,6 +926,7 @@ document.addEventListener('change',e=>{
  else if(t.id==='file'&&t.files[0]){t.files[0].text().then(txt=>{try{const n=migrate(JSON.parse(txt));if(!n)throw 0;snapshot();S=n;nid=S.items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=[];commit();setMode(mode)}catch(_){modal('No se pudo abrir','<p>Ese archivo no es un proyecto de este planificador.</p>')}t.value=''})}
 });
 addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&openMenu>=0){openMenu=-1;renderMenu();return}
  if(e.key==='Escape'&&ctool&&$('#modal').hidden){if(cA){cA=null;cdraft=null;buildCotas()}else H.cotatool($('#cotatool'));return}
  if(e.key==='Escape'){closeModal();if(sel.length){sel=[];refresh()}return}
  if(e.target.matches('input,textarea,select')||!$('#modal').hidden||document.body.classList.contains('pdf'))return;
@@ -922,14 +934,89 @@ addEventListener('keydown',e=>{
  if(c&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}
  else if(c&&k==='y'){e.preventDefault();redo()}
  else if(c&&k==='d'){e.preventDefault();act('dup')}
+ else if(c&&k==='c'){e.preventDefault();copySel()}
+ else if(c&&k==='v'){e.preventDefault();paste()}
+ else if(c&&k==='a'){e.preventDefault();selAll()}
+ else if(c&&k==='s'){e.preventDefault();H.savef()}
+ else if(c&&k==='o'){e.preventDefault();H.openf()}
+ else if(c&&k==='p'){e.preventDefault();setMain('pdf')}
+ else if(c&&k==='n'){e.preventDefault();H.new()}
+ else if(!c&&['1','2','3','4'].includes(k))setMode(['planta','3d','frente','lado'][+k-1]);
  else if(k==='v'&&!c)H.tsel();
  else if(k==='c'&&!c)H.tcota();
  else if(k==='delete'||k==='backspace'){e.preventDefault();if(selCota)H.cdel();else act('del')}
  else if(k.startsWith('arrow')&&selItems().length){
-  e.preventDefault();const st=e.shiftKey?1:.1,dir={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,1],arrowdown:[0,-1]}[k];
+  e.preventDefault();const st=e.shiftKey?1:CFG.step,dir={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,1],arrowdown:[0,-1]}[k];
   let k1='x',k2='y';if(mode==='frente')k2='z';if(mode==='lado'){k1='y';k2='z'}
   snapshot();for(const it of selItems()){it[k1]=clampK(k1,it[k1]+dir[0]*st);it[k2]=clampK(k2,it[k2]+dir[1]*st)}commit()}
 });
+
+/* ---------- barra de menús ---------- */
+let clip=null;
+function copySel(){const its=selItems();if(its.length)clip=JSON.stringify(its)}
+function paste(){if(!clip)return;snapshot();const n=[];for(const o of JSON.parse(clip)){const base=o.type==='persona'?(MODELS[o.model]||MODELS.parado).s:o.type==='luz'?(LUCES[o.model]||LUCES.beam).s:T[o.type].n,c={...o,id:nid++,name:nextName(base),x:r2(o.x+.5),y:r2(o.y-.5)};S.items.push(c);n.push(c.id)}sel=n;selCota=null;clip=JSON.stringify(selItems());commit()}
+function selAll(){sel=S.items.map(i=>i.id);selCota=null;refresh()}
+function applyCfg(){const r=document.documentElement;if(CFG.theme==='auto')delete r.dataset.theme;else r.dataset.theme=CFG.theme;try{localStorage.setItem('charly-config',JSON.stringify(CFG))}catch(e){}}
+function setCfg(k,v){CFG[k]=v;applyCfg();if(k==='magnet'){magnet=v;$('#magnet').setAttribute('aria-pressed',v)}}
+const VER=new URLSearchParams(location.search).get('v');
+const MOD=/Mac/.test(navigator.platform)?'⌘':'Ctrl+';
+const keysHTML=()=>'<table class="keys">'+[['Clic','Elegir algo (con Shift o '+MOD.replace('+','')+', varias cosas)'],['Arrastrar','Mover lo elegido'],['Flechas','Mover '+(CFG.step*100)+' cm (con Shift, 1 m)'],[MOD+'Z / '+MOD+'Y','Deshacer / Rehacer'],[MOD+'C / '+MOD+'V','Copiar / Pegar'],[MOD+'D','Duplicar'],['Supr','Borrar'],[MOD+'A','Seleccionar todo'],['Esc','Soltar lo elegido'],['V / C','Herramienta Seleccionar / Cota'],['1 2 3 4','Vista Planta / 3D / Frente / Costado'],[MOD+'S / '+MOD+'O','Guardar / Abrir archivo'],[MOD+'P','Hoja PDF']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')+'</table>';
+const MENU=[
+ ['Archivo',[
+  {t:'Nuevo',k:MOD+'N',f:()=>H.new()},
+  {t:'Abrir ejemplo',f:()=>H.sample()},
+  '-',
+  {t:'Abrir archivo…',k:MOD+'O',f:()=>H.openf()},
+  {t:'Guardar archivo…',k:MOD+'S',f:()=>H.savef()},
+  '-',
+  {t:'Hoja PDF para imprimir',k:MOD+'P',f:()=>setMain('pdf')},
+  {t:'Lista de materiales',f:()=>H.bom()}]],
+ ['Edición',[
+  {t:'Deshacer',k:MOD+'Z',f:undo,en:()=>hist.length>0},
+  {t:'Rehacer',k:MOD+'Y',f:redo,en:()=>fut.length>0},
+  '-',
+  {t:'Copiar',k:MOD+'C',f:copySel,en:()=>selItems().length>0},
+  {t:'Pegar',k:MOD+'V',f:paste,en:()=>!!clip},
+  {t:'Duplicar',k:MOD+'D',f:()=>act('dup'),en:()=>selItems().length>0},
+  {t:'Borrar',k:'Supr',f:()=>{if(selCota)H.cdel();else act('del')},en:()=>selItems().length>0||!!selCota},
+  '-',
+  {t:'Seleccionar todo',k:MOD+'A',f:selAll},
+  {t:'Elegir todas las tarimas',f:()=>H.allt()},
+  {t:'Soltar lo elegido',k:'Esc',f:()=>{sel=[];selCota=null;refresh()}},
+  '-',
+  {t:'Enderezar (giro a 0°)',f:()=>H.rotreset(),en:()=>selItems().length>0}]],
+ ['Ver',[
+  {t:'Planta (desde arriba)',k:'1',f:()=>setMode('planta'),ck:()=>mode==='planta'},
+  {t:'3D',k:'2',f:()=>setMode('3d'),ck:()=>mode==='3d'},
+  {t:'Frente',k:'3',f:()=>setMode('frente'),ck:()=>mode==='frente'},
+  {t:'Costado',k:'4',f:()=>setMode('lado'),ck:()=>mode==='lado'},
+  '-',
+  {t:'Centrar vista',f:()=>H.fit()},
+  '-',
+  {t:'Mostrar medidas',f:()=>H.labels($('#labels')),ck:()=>showLabels},
+  {t:'Mostrar cotas',f:()=>H.cotas($('#cotas')),ck:()=>showCotas},
+  '-',
+  {t:'Diseño',f:()=>setMain('dis'),ck:()=>!document.body.classList.contains('pdf')},
+  {t:'Hoja PDF',f:()=>setMain('pdf'),ck:()=>document.body.classList.contains('pdf')}]],
+ ['Configuración',[
+  {t:'Tema: igual que la compu',f:()=>setCfg('theme','auto'),ck:()=>CFG.theme==='auto'},
+  {t:'Tema claro',f:()=>setCfg('theme','light'),ck:()=>CFG.theme==='light'},
+  {t:'Tema oscuro',f:()=>setCfg('theme','dark'),ck:()=>CFG.theme==='dark'},
+  '-',
+  {t:'Flechas mueven 1 cm',f:()=>setCfg('step',.01),ck:()=>CFG.step===.01},
+  {t:'Flechas mueven 5 cm',f:()=>setCfg('step',.05),ck:()=>CFG.step===.05},
+  {t:'Flechas mueven 10 cm',f:()=>setCfg('step',.1),ck:()=>CFG.step===.1},
+  '-',
+  {t:'Imán al mover (se pega a los bordes)',f:()=>setCfg('magnet',!magnet),ck:()=>magnet}]],
+ ['Ayuda',[
+  {t:'Atajos de teclado',f:()=>modal('Atajos de teclado',keysHTML())},
+  {t:'Acerca de Charly Stage Maker',f:()=>modal('Charly Stage Maker',`<div style="display:flex;gap:18px;align-items:center"><svg viewBox="0 0 240 240" style="width:110px;height:110px;flex:none">${document.querySelector('.brand svg').innerHTML}</svg><div><p><b>${VER?'Versión '+esc(VER):'Versión web'}</b></p><p>Planificador de escenarios, tarimas, truss, pantallas y luces.</p><p class="note">${VER?'Se actualiza sola desde GitHub: cuando hay una versión nueva, avisa.':'La app de escritorio se descarga desde github.com/Esmiunn/charly-stage-maker'}</p></div></div>`)}]]
+];
+let openMenu=-1;
+function renderMenu(){
+ $('#menubar').innerHTML=MENU.map(([t,items],i)=>`<div class="mwrap"><button class="mtop" data-mi="${i}" aria-haspopup="true" aria-expanded="${openMenu===i}">${t}</button>${openMenu===i?`<div class="mdrop" role="menu">${items.map((it,j)=>it==='-'?'<hr>':`<button role="menuitem" data-mj="${i}:${j}"${it.en&&!it.en()?' disabled':''}><span>${it.ck?`<span class="ck">${it.ck()?'✓':''}</span>`:''}${it.t}</span><kbd>${it.k||''}</kbd></button>`).join('')}</div>`:''}</div>`).join('')}
+$('#menubar').addEventListener('mouseover',e=>{const b=e.target.closest('.mtop');if(b&&openMenu>=0&&+b.dataset.mi!==openMenu){openMenu=+b.dataset.mi;renderMenu()}});
+magnet=CFG.magnet;$('#magnet').setAttribute('aria-pressed',magnet);applyCfg();renderMenu();
 
 normalize();setMode('planta');refresh();
 (function loop(){requestAnimationFrame(loop);if(controls)controls.update();if(!document.body.classList.contains('pdf'))R.render(scene,cam)})();

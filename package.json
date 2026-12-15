@@ -14,7 +14,8 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win",
-    "publicar": "npm version patch && git push --follow-tags"
+    "publicar": "npm version patch && git push --follow-tags",
+    "dist:mac": "electron-builder --mac --x64 --arm64"
   },
   "build": {
     "appId": "com.charly.stagemaker",
@@ -43,7 +44,22 @@
         "provider": "github",
         "releaseType": "release"
       }
-    ]
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.graphics-design",
+      "icon": "build/icon.png",
+      "artifactName": "Charly-Stage-Maker-${version}-mac-${arch}.${ext}",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "artifactName": "Charly-Stage-Maker-${version}-mac-${arch}.${ext}",
+      "title": "Charly Stage Maker"
+    }
   },
   "dependencies": {
     "electron-updater": "^6.8.11"

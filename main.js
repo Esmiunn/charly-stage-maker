@@ -20,7 +20,9 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 function createWindow() {
-  Menu.setApplicationMenu(null);
+  // Windows: sin menú nativo (la app tiene su propia barra Archivo/Edición/...).
+  // Mac: el menú de la app es obligatorio para Cmd+Q, ocultar, etc.
+  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'windowMenu' }]) : null);
   win = new BrowserWindow({
     width: 1400,
     height: 900,
@@ -42,16 +44,32 @@ function createWindow() {
   win.webContents.on('will-navigate', (e, url) => {
     if (!url.startsWith('file:')) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); }
   });
-  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.loadFile(path.join(__dirname, 'app', 'index.html'), { query: { v: app.getVersion() } });
 }
 
 // Actualizaciones: al abrir la app (y cada hora) mira la última versión publicada en GitHub.
 function setupUpdates() {
   if (!app.isPackaged) return; // mientras se programa no hay nada que actualizar
-  autoUpdater.autoDownload = true;
+  // En Mac, instalar solo requiere firma paga de Apple: ahí avisa y abre la página de descarga.
+  const mac = process.platform === 'darwin';
+  autoUpdater.autoDownload = !mac;
   autoUpdater.autoInstallOnAppQuit = true;
 
   autoUpdater.on('update-available', (info) => {
+    if (mac) {
+      dialog.showMessageBox(win, {
+        type: 'info',
+        title: 'Hay una actualización',
+        message: `Hay una versión nueva de ${TITLE}: la ${info.version}.`,
+        detail: 'Toca Descargar, baja el archivo .dmg y arrastra la app a Aplicaciones (reemplaza la vieja). Tus proyectos no se pierden.',
+        buttons: ['Descargar', 'Más tarde'],
+        defaultId: 0,
+        cancelId: 1,
+      }).then(({ response }) => {
+        if (response === 0) shell.openExternal('https://github.com/Esmiunn/charly-stage-maker/releases/latest');
+      });
+      return;
+    }
     dialog.showMessageBox(win, {
       type: 'info',
       title: 'Hay una actualización',

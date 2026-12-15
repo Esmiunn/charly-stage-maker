@@ -1,17 +1,24 @@
-# Cuando se sube una etiqueta de versión (por ejemplo v1.0.1), GitHub arma el
-# instalador de Windows y lo publica como "Release". La app de Charly la ve sola.
+# Cuando se sube una etiqueta de versión (por ejemplo v1.1.0), GitHub arma los
+# instaladores de Windows y Mac y los publica juntos en una sola "Release".
+# La app de Charly la ve sola. También se puede correr a mano (Actions → Run
+# workflow) para probar que arma todo, sin publicar nada.
 name: Publicar versión
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -19,15 +26,39 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Armar el instalador
+      - name: Armar el instalador de Windows
+        if: runner.os == 'Windows'
         run: npx electron-builder --win --publish never
-      # Una sola release con todo junto: instalador, blockmap y latest.yml (el que lee la app).
+      - name: Armar la app de Mac (Intel y Apple Silicon)
+        if: runner.os == 'macOS'
+        run: npx electron-builder --mac --x64 --arm64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.zip
+            dist/*.blockmap
+            dist/latest*.yml
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      # Una sola release con todo junto (instaladores + latest.yml / latest-mac.yml que leen las apps).
       - name: Publicar la release
-        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml \
+          ls -la out
+          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" \
             --title "Charly Stage Maker ${TAG#v}" \
-            --notes "Versión ${TAG#v}. La app avisa sola que hay actualización."
+            --notes "Versión ${TAG#v}. Windows: descargar el .exe. Mac: el .dmg (arm64 = Apple M1/M2/M3/M4, x64 = Intel). La app avisa sola cuando hay actualización."
