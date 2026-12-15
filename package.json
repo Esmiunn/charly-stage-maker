@@ -1,7 +1,7 @@
 {
   "name": "charly-stage-maker",
   "productName": "Charly Stage Maker",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Planificador de escenarios, tarimas, truss, pantallas y luces.",
   "main": "main.js",
   "author": "Charly",
