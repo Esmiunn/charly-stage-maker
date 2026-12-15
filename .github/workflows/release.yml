@@ -13,12 +13,21 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx electron-builder --win --publish always
+      - name: Armar el instalador
+        run: npx electron-builder --win --publish never
+      # Una sola release con todo junto: instalador, blockmap y latest.yml (el que lee la app).
+      - name: Publicar la release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml \
+            --title "Charly Stage Maker ${TAG#v}" \
+            --notes "Versión ${TAG#v}. La app avisa sola que hay actualización."

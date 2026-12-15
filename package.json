@@ -35,7 +35,8 @@
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "shortcutName": "Charly Stage Maker"
+      "shortcutName": "Charly Stage Maker",
+      "artifactName": "Charly-Stage-Maker-Setup-${version}.${ext}"
     },
     "publish": [
       {
