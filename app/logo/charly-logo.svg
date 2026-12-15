@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-label="Charly Stage Maker">
+<g>
+  <defs>
+    <clipPath id="cb-in"><circle cx="120" cy="120" r="86"/></clipPath>
+    <path id="cb-top" d="M 26 120 A 94 94 0 0 1 214 120"/>
+    <path id="cb-bot" d="M 9 120 A 111 111 0 0 0 231 120"/>
+  </defs>
+  <circle cx="120" cy="120" r="119" fill="#C8102E"/>
+  <circle cx="120" cy="120" r="116" fill="none" stroke="#fff" stroke-width="2"/>
+  <g font-family="'Lilita One','Arial Black',Impact,sans-serif" fill="#fff" text-anchor="middle">
+    <text font-size="30" letter-spacing="4"><textPath href="#cb-top" startOffset="50%">CHARLY</textPath></text>
+    <text font-size="22" letter-spacing="2"><textPath href="#cb-bot" startOffset="50%">STAGE MAKER</textPath></text>
+  </g>
+  <circle cx="17" cy="120" r="4" fill="#fff"/>
+  <circle cx="223" cy="120" r="4" fill="#fff"/>
+  <circle cx="120" cy="120" r="88" fill="#fff"/>
+  <g clip-path="url(#cb-in)">
+  <g transform="translate(120 126) scale(1) translate(-120 -118)" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- remera -->
+    <path d="M24 250 C34 196 78 182 120 182 C162 182 206 196 216 250 Z" fill="#5b6370"/>
+    <path d="M102 184 Q120 198 138 184" fill="none" stroke="#3d434c"/>
+    <!-- cuello -->
+    <path d="M101 160 L101 184 Q120 194 139 184 L139 160 Z" fill="#E2AC86"/>
+    <!-- orejas -->
+    <ellipse cx="71" cy="124" rx="9" ry="14" fill="#EDBE9A"/>
+    <ellipse cx="169" cy="124" rx="9" ry="14" fill="#EDBE9A"/>
+    <!-- cara -->
+    <path d="M72 108 C72 80 92 68 120 68 C148 68 168 80 168 108 C168 150 152 178 120 180 C88 178 72 150 72 108 Z" fill="#EDBE9A"/>
+    <!-- costados cortos -->
+    <path d="M72 114 C70 100 72 90 78 84 L84 98 C80 102 77 108 76 116 Z" fill="#505056"/>
+    <path d="M168 114 C170 100 168 90 162 84 L156 98 C160 102 163 108 164 116 Z" fill="#505056"/>
+    <!-- pelo arriba, ondulado (más bajo) -->
+    <g transform="translate(0 92) scale(1 .72) translate(0 -92)">
+      <path d="M75 96 C66 74 74 54 90 50 C90 38 104 30 116 36 C124 26 142 28 148 40 C162 40 172 54 168 70 C174 80 170 90 165 96 C157 86 147 83 138 86 C128 80 112 80 102 86 C92 82 82 86 75 96 Z" fill="#48484e"/>
+      <g fill="none" stroke="#8f8f97" stroke-width="2.5">
+        <path d="M84 72 q6 -10 14 -4 q6 -10 14 -4"/>
+        <path d="M118 52 q6 -10 14 -4 q6 -9 14 -2"/>
+        <path d="M96 52 q5 -8 12 -4"/>
+        <path d="M130 72 q6 -9 13 -3 q5 -7 11 -1"/>
+        <path d="M104 74 q4 -6 9 -3"/>
+      </g>
+    </g>
+    <!-- cachetes -->
+    <circle cx="93" cy="138" r="8" fill="#F2A48A" stroke="none" opacity=".55"/>
+    <circle cx="148" cy="134" r="9" fill="#F2A48A" stroke="none" opacity=".6"/>
+    <!-- cejas -->
+    <path d="M88 105 Q99 98 110 103" fill="none" stroke="#2b2b2e" stroke-width="5"/>
+    <path d="M130 105 Q141 100 152 106" fill="none" stroke="#2b2b2e" stroke-width="5"/>
+    <!-- ojo abierto, sonriente -->
+    <path d="M91 117 Q100 110 109 117 Q100 122 91 117 Z" fill="#fff" stroke-width="2.5"/>
+    <circle cx="100.5" cy="116.5" r="3.6" fill="#4a2a1a" stroke="none"/>
+    <circle cx="101.8" cy="115.2" r="1.1" fill="#fff" stroke="none"/>
+    <path d="M92 121 Q100 125 108 121" fill="none" stroke-width="2"/>
+    <!-- ojo guiñado -->
+    <path d="M131 119 Q140 112 149 119" fill="none" stroke-width="3.5"/>
+    <path d="M151 115 l6 -3 M152 120 l6 1" fill="none" stroke-width="2"/>
+    <!-- nariz -->
+    <path d="M118 118 Q113 132 115 138 Q120 143 127 139" fill="none" stroke-width="3"/>
+    <!-- barba candado entrecana -->
+    <path d="M96 150 Q95 172 108 182 Q120 190 132 182 Q145 172 144 150 Q138 164 120 166 Q102 164 96 150 Z" fill="#76767c"/>
+    <g fill="none" stroke="#d9d9dc" stroke-width="2">
+      <path d="M106 172 l2 5"/><path d="M114 176 l1 6"/><path d="M122 177 l0 6"/><path d="M130 174 l-1 6"/><path d="M137 168 l-2 5"/><path d="M101 162 l2 4"/>
+    </g>
+    <!-- bigote -->
+    <path d="M99 151 Q109 142 120 147 Q131 142 141 151 Q131 155 120 152 Q109 155 99 151 Z" fill="#646469"/>
+    <!-- sonrisa de costado, boca cerrada -->
+    <path d="M108 158 Q121 163 137 154" fill="none" stroke="#3a2020" stroke-width="3"/>
+  </g>
+  </g>
+  <circle cx="120" cy="120" r="88" fill="none" stroke="#1a1a1a" stroke-width="3"/>
+</g>
+<text x="262" y="128" font-family="'Lilita One','Arial Black',sans-serif" font-size="112" fill="#C8102E">Charly</text>
+<text x="266" y="196" font-family="'Lilita One','Arial Black',sans-serif" font-size="58" fill="#1a1a1a">Stage Maker</text>
+</svg>
