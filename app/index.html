@@ -1412,6 +1412,7 @@ const H={
  cvdDiff(){cvdAnswer(false)},
  cvdApply(){setCvd(cvdQ.result);closeModal()},
  cvdRetry(){cvdStart()},
+ newsTest(){cvdStart()},
  keyed(){keysEditor()},
  kreset(){CFG.keys={};applyCfg();keysUI();keysEditor('Atajos de fábrica otra vez.')},
  tdel(){if(!selTxt)return;snapshot();S.texts=S.texts.filter(t=>t.id!==selTxt);selTxt=null;commit()},
@@ -1672,6 +1673,9 @@ function openText(txt){
 
 normalize();setMode('planta');refresh();
 window.charlyOpen=openText;if(pendingOpen){openText(pendingOpen);pendingOpen=null}
+// aviso de novedades: sale una sola vez
+if(CFG.news!=='cvd1')setTimeout(()=>{if(!$('#modal').hidden)return;CFG.news='cvd1';applyCfg();
+ modal('¡NOVEDAD!','<p style="font-size:20px;margin:4px 0 10px"><b>Corrección de daltonismo</b></p><p>Si algunos colores se confunden, un test corto de 14 preguntas ajusta los colores del dibujo para que se distingan bien.</p>',['<button class="primary" id="newsTest">Hacer test</button>'])},700);
 (function loop(){requestAnimationFrame(loop);if(controls)controls.update();if(occDirty){occDirty=false;updateOcclusion()}if(!document.body.classList.contains('pdf'))R.render(scene,cam)})();
 }
 }
