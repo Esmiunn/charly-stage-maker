@@ -14,7 +14,7 @@
   <circle cx="223" cy="120" r="4" fill="#fff"/>
   <circle cx="120" cy="120" r="88" fill="#fff"/>
   <g clip-path="url(#cb-in)">
-  <g transform="translate(120 126) scale(.96) translate(-120 -120)" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(120 131) scale(.92) translate(-120 -120)" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <!-- remera negra -->
     <path d="M14 254 C24 196 74 182 120 182 C166 182 216 196 226 254 Z" fill="#222326"/>
     <!-- cuello -->
