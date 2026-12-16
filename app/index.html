@@ -696,7 +696,19 @@ function bowl(g,hw,hd,rad,cz,rows,base,mats,rd=.85,rh=.42){let w=hw,d=hd,r=rad;
  return{hw:w,hd:d,rad:r,top:base+rows*rh}}
 function carpaDims(){const{w:W,d:D}=S.stage,c=S.carpa||{};return{w:numOr(c.w,Math.max(20,W+12),5,200),l:numOr(c.l,Math.max(30,D+30),5,300),h:numOr(c.h,9,3,40)}}
 // en las vistas planas (planta, frente, costado) los pisos del lugar no se dibujan: el plano queda blanco
-function buildVenue(){const was=venueSig;buildVenue0();if(venueSig!==was&&mode!=='3d')venueG.children.filter(o=>o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.rotation.x+Math.PI/2)<1e-6).forEach(o=>{venueG.remove(o);o.geometry.dispose()})}
+function buildVenue(){const was=venueSig;buildVenue0();if(venueSig===was)return;
+ if(mode!=='3d')venueG.children.filter(o=>o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.rotation.x+Math.PI/2)<1e-6).forEach(o=>{venueG.remove(o);o.geometry.dispose()});
+ // cada pieza del lugar con su propio material, para poder volverla transparente si tapa el escenario
+ venueG.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.userData={};o.userData.op=o.material.transparent?o.material.opacity:1}});occDirty=true}
+/* Transparencia automática: lo del lugar (paredes, bandeja, techo, tribunas) que queda entre la cámara y el
+   escenario se vuelve casi transparente, así nunca se pierde de vista el escenario. */
+let occDirty=false;const ray2=new THREE.Raycaster();
+function updateOcclusion(){
+ const ms=[];venueG.traverse(o=>{if(o.isMesh)ms.push(o)});if(!ms.length)return;
+ const hit=new Set(),cp=cam.position,st=S.stage,pts=[[0,st.h+1,0],[st.w/2,st.h+.5,0],[-st.w/2,st.h+.5,0],[0,st.h+.5,st.d/2],[0,st.h+.5,-st.d/2],[0,st.h+3,0],[st.w/3,st.h+2,-st.d/3],[-st.w/3,st.h+2,-st.d/3]];
+ if(mode==='3d')for(const p of pts){const t=new V3(...p),dir=t.clone().sub(cp),dist=dir.length();ray2.set(cp,dir.normalize());ray2.far=dist;for(const h of ray2.intersectObjects(ms,false))hit.add(h.object)}
+ for(const m of ms){const on=hit.has(m),was=!!m.userData.occ;if(on===was)continue;m.userData.occ=on;const mt=m.material,base=m.userData.op;
+  mt.transparent=on||base<1;mt.opacity=on?Math.min(.12,base):base;mt.depthWrite=!on&&base>=1;mt.needsUpdate=true}}
 function buildVenue0(){
  const v=S.venue||'aire',{w:W,d:D}=S.stage,cd=carpaDims(),sig=[v,W,D,mode,cd.w,cd.l,cd.h].join('|');if(sig===venueSig)return;venueSig=sig;clear(venueG);
  if(v==='aire')return;
@@ -726,7 +738,9 @@ function buildVenue0(){
    const zp=zb+4.8;
    for(const x of[-3.4,3.4])g.add(box(.8,.08,zp-zBack,stl,x,7,(zBack+zp)/2));
    g.add(box(HW*2,.08,.9,stl,0,7,zp));
-   for(const[x1,z1,x2,z2]of[[-3.8,zBack,-3.8,zp],[-3,zBack,-3,zp],[3,zBack,3,zp],[3.8,zBack,3.8,zp],[-HW,zp+.45,HW,zp+.45],[-HW,zp-.45,HW,zp-.45]])g.add(cyl(new V3(x1,8,z1),new V3(x2,8,z2),.03,stl))}}
+   for(const[x1,z1,x2,z2]of[[-3.8,zBack,-3.8,zp],[-3,zBack,-3,zp],[3,zBack,3,zp],[3.8,zBack,3.8,zp],[-HW,zp+.45,HW,zp+.45],[-HW,zp-.45,HW,zp-.45]])g.add(cyl(new V3(x1,8,z1),new V3(x2,8,z2),.03,stl));
+   // techo del salón
+   const roof=box(HW*2+.6,.35,39.65,mat('#23262c'),0,9.35,cz);roof.castShadow=false;g.add(roof)}}
  else if(v==='micro'){
   // Microestadio Cubierto NOB (Newell's), de las vistas NOB-03/04/05: cancha 22,83 × 42; platea de 10 escalones
   // alrededor (hasta +2,87); planta alta +6,58 con tribuna alta de 16 escalones (0,42 × 0,46) en los 4 lados;
@@ -745,7 +759,11 @@ function buildVenue0(){
    for(const[x1,z1,x2,z2]of[[-25.78,-29.91,25.78,-29.91],[25.78,-29.91,25.78,29.91],[25.78,29.91,-25.78,29.91],[-25.78,29.91,-25.78,-29.91]])g.add(cyl(new V3(x1,16.18,cz+z1),new V3(x2,16.18,cz+z2),.25,red));
    const arc=t=>[-25.78+51.56*t,16.18+6.52*Math.sin(Math.PI*t)];
    for(let z=-29.9;z<=29.91;z+=6.15){let prev=null;for(let k=0;k<=18;k++){const[x,y]=arc(k/18),p=new V3(x,y,cz+z);if(prev)g.add(cyl(prev,p,.14,stl));prev=p}}
-   for(const t of[.15,.32,.5,.68,.85]){const[x,y]=arc(t);g.add(cyl(new V3(x,y,cz-29.9),new V3(x,y,cz+29.9),.08,stl))}}}
+   for(const t of[.15,.32,.5,.68,.85]){const[x,y]=arc(t);g.add(cyl(new V3(x,y,cz-29.9),new V3(x,y,cz+29.9),.08,stl))}
+   // techo en bóveda: cuerda 51,56 m y flecha 6,52 m (de +16,18 a +22,70)
+   const R=(25.78*25.78+6.52*6.52)/(2*6.52),half=Math.asin(25.78/R);
+   const vault=new THREE.Mesh(new THREE.CylinderGeometry(R,R,59.82,48,1,true,Math.PI-half,2*half),keep(new THREE.MeshStandardMaterial({color:0x9aa0a8,roughness:.9,side:THREE.DoubleSide})));
+   vault.rotation.x=Math.PI/2;vault.position.set(0,22.7-R+.15,cz);g.add(vault)}}
  else if(v==='carpa'){
   const tw=cd.w,tl=cd.l,x1=-tw/2,x2=tw/2,z1=-zb-5,z2=z1+tl,peak=cd.h,eave=Math.max(2.5,Math.min(4.5,peak*.45));
   const pts=[x1,.02,z1,x2,.02,z1,x2,.02,z1,x2,.02,z2,x2,.02,z2,x1,.02,z2,x1,.02,z2,x1,.02,z1];
@@ -775,6 +793,7 @@ function setMode(m){
  controls=new THREE.OrbitControls(cam,cv);controls.target.copy(t);controls.enableDamping=true;controls.screenSpacePanning=true;
  if(m==='3d'){controls.maxPolarAngle=Math.PI/2-.03;controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}}
  else{controls.enableRotate=false;controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN}}
+ controls.addEventListener('change',()=>{occDirty=true});
  controls.update();$('#hint').textContent=ctool?TOOLHINT:hintTxt[m];$('#viewsel').value=m;
  rebuild();
 }
@@ -1011,10 +1030,10 @@ const bomText=()=>S.bomEdit!=null?S.bomEdit:bomLines().join('\n');
 /* ---------- hoja PDF ---------- */
 const PAPER={A4:[297,210],A3:[420,297]},PX=6,SCALES=[20,25,50,75,100,125,150,200,250,300,400,500,750,1000,1500,2000];
 function grab(kind,pw,ph,mkCam){
- mark.visible=false;const ps={sel,mode,ct:showCotas,sc:selCota,cd:cdraft};sel=[];selCota=null;cdraft=null;mode=kind;showCotas=kind==='planta'&&!!S.sheet.cotas;applyEnv(kind);rebuild();
+ mark.visible=false;venueG.visible=false;const ps={sel,mode,ct:showCotas,sc:selCota,cd:cdraft};sel=[];selCota=null;cdraft=null;mode=kind;showCotas=kind==='planta'&&!!S.sheet.cotas;applyEnv(kind);rebuild();
  R.setPixelRatio(1);R.setSize(pw,ph,false);R.render(scene,mkCam());
  const out=document.createElement('canvas');out.width=pw;out.height=ph;out.getContext('2d').drawImage(cv,0,0,pw,ph);
- sel=ps.sel;mode=ps.mode;showCotas=ps.ct;selCota=ps.sc;cdraft=ps.cd;applyEnv(mode);rebuild();resize();return out}
+ sel=ps.sel;mode=ps.mode;showCotas=ps.ct;selCota=ps.sc;cdraft=ps.cd;venueG.visible=true;applyEnv(mode);rebuild();resize();return out}
 function planBounds(){let b=stageRect();for(const s of allSt()){const r=stRect(s);b={x1:Math.min(b.x1,r.x1),x2:Math.max(b.x2,r.x2),y1:Math.min(b.y1,r.y1),y2:Math.max(b.y2,r.y2)}}for(const it of S.items){const r=rect(it);b={x1:Math.min(b.x1,r.x1),x2:Math.max(b.x2,r.x2),y1:Math.min(b.y1,r.y1),y2:Math.max(b.y2,r.y2)}}const m=2;return{x1:b.x1-m,x2:b.x2+m,y1:b.y1-m,y2:b.y2+m}}
 function wrap(x,txt,maxw){const out=[];for(const para of String(txt||'').split('\n')){let line='';for(const w of para.split(/\s+/)){const t=line?line+' '+w:w;if(x.measureText(t).width>maxw&&line){out.push(line);line=w}else line=t}out.push(line)}return out}
 function fdate(s){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:(s||'')}
@@ -1258,7 +1277,7 @@ function openText(txt){
 
 normalize();setMode('planta');refresh();
 window.charlyOpen=openText;if(pendingOpen){openText(pendingOpen);pendingOpen=null}
-(function loop(){requestAnimationFrame(loop);if(controls)controls.update();if(!document.body.classList.contains('pdf'))R.render(scene,cam)})();
+(function loop(){requestAnimationFrame(loop);if(controls)controls.update();if(occDirty){occDirty=false;updateOcclusion()}if(!document.body.classList.contains('pdf'))R.render(scene,cam)})();
 }
 }
 </script>
