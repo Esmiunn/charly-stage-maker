@@ -784,7 +784,7 @@ function build(it){
  const lt=showLabels&&mode!=='3d'&&labelText(it);if(lt){const s=label(lt,lsz());s.position.y=h+lsz()*.9;g.add(s)}
  meshes[it.id]=g;place(it);return g}
 function buildLayher(g,it,m,lc){
- // andamio Allround: verticales con roseta cada 0,5 m, largueros de largo original, base regulable y piso arriba
+ // andamio Allround: parantes con roseta cada 0,5 m, horizontales de largo original, base regulable y piso arriba
  const{w,d,h}=it,G=layGrid(it),st=mat('#c3c9d1'),P=(x,y,z)=>new V3(x,y,z),X=i=>-w/2+G.xs[i],Z=j=>-d/2+G.zs[j];
  const top=box(w,G.dt,d,m,0,h-G.dt/2,0);g.add(top,outline(top,lc));
  const pts=[];for(let i=1;i<G.nx;i++)pts.push(X(i),h+.004,-d/2,X(i),h+.004,d/2);for(let j=1;j<G.nz;j++)pts.push(-w/2,h+.004,Z(j),w/2,h+.004,Z(j));
@@ -1214,9 +1214,9 @@ function bomLines(){
    for(const lx of G.bx)addL(lx,G.nz+1+G.lv.length*2);for(const lz of G.bz)addL(lz,G.nx+1+G.lv.length*2);if(G.yTop>.6)dia+=2*(G.nx>1?2:1)+2;
    for(const lx of G.bx)for(const lz of G.bz){const k=`${fmt(Math.max(lx,lz))} × ${fmt(Math.min(lx,lz))} m`;pis.set(k,(pis.get(k)||0)+1)}}
   for(const i of by('baranda').filter(i=>i.model==='layher')){const b=layBays(i.w,3.07);ver[0]+=b.length+1;for(const len of b)addL(len,i.h>.7?2:1)}
-  if(ver[0]){L.push(`Layher: ${ver[0]} verticales con ${ver[0]} bases regulables`);
-   [...led].sort((a,b)=>b[0]-a[0]).forEach(([len,n])=>L.push(`Layher: ${n} ${pl(n,'larguero','largueros')} de ${fmt(len)} m`));
-   if(dia)L.push(`Layher: ${dia} diagonales`);pis.forEach((n,k)=>L.push(`Layher: piso para ${n} ${pl(n,'módulo','módulos')} de ${k}`));}}
+  if(ver[0]){L.push(`Layher: ${ver[0]} ${pl(ver[0],'parante','parantes')}`);L.push(`Layher: ${ver[0]} ${pl(ver[0],'base (gato)','bases (gatos)')}`);
+   [...led].sort((a,b)=>b[0]-a[0]).forEach(([len,n])=>L.push(`Layher: ${n} ${pl(n,'horizontal','horizontales')} de ${fmt(len)} m`));
+   if(dia)L.push(`Layher: ${dia} diagonales`);pis.forEach((n,k)=>L.push(`Layher: ${n} ${pl(n,'plataforma','plataformas')} de ${k}`));}}
  {const pc=new Map(),pt=new Map();for(const i of by('tarima').filter(i=>i.model==='filling')){const px=fillPieces(i.w,2),pz=fillPieces(i.d,1);for(const a of px)for(const b of pz){const k=`${fmt(Math.max(a,b))} × ${fmt(Math.min(a,b))} m`;pc.set(k,(pc.get(k)||0)+1);const hk=fmt(r2(i.h-.1));pt.set(hk,(pt.get(hk)||0)+4)}}
   pc.forEach((n,k)=>L.push(`Filling: ${n} ${pl(n,'placa','placas')} de ${k}`));pt.forEach((n,k)=>L.push(`Filling: ${n} patas de ${k} m`))}
  const th=by('truss').filter(i=>!isV(i));if(th.length)L.push(`Truss: ${fmt(th.reduce((s,i)=>s+Math.max(i.w,i.d),0))} m en ${th.length} ${pl(th.length,'tramo','tramos')}`);
