@@ -414,7 +414,24 @@ const MODELS={
 };
 const LUCES={beam:{s:'Beam',n:'Cabeza móvil beam',w:.32,d:.3,h:.5},wash:{s:'Wash',n:'Cabeza móvil wash',w:.42,d:.36,h:.52},parled:{s:'Par LED',n:'Par LED',w:.26,d:.26,h:.32},strobe:{s:'Strobo',n:'Strobo',w:.56,d:.22,h:.28}};
 const PARL={caja:{s:'Parlante',n:'Parlante (caja)',w:.6,d:.6,h:1.2},sub:{s:'Sub',n:'Subwoofer',w:.7,d:.8,h:.6},monitor:{s:'Monitor',n:'Monitor de piso',w:.6,d:.5,h:.35},linearray:{s:'Line array',n:'Line array colgado',w:1,d:.6,h:3}};
-const MSETS={persona:MODELS,luz:LUCES,parlante:PARL};
+// tarimas y barandas: común (bloque), Layher (andamio Allround: caños de 48,3 mm, largos de larguero originales) y Filling (placas con patas)
+const TAR={comun:{s:'Tarima',n:'Común (bloque)'},layher:{s:'Tarima Layher',n:'Layher (andamio Allround)'},filling:{s:'Tarima Filling',n:'Filling (placas con patas)'}};
+const BAR={comun:{s:'Baranda',n:'Común'},layher:{s:'Baranda Layher',n:'Layher (medidas Allround)'}};
+const LAYL=[.73,1.09,1.4,1.57,2.07,2.57,3.07];
+// tramos de larguero (largos originales) que se acercan más al largo pedido: varios iguales y, si hace falta, uno distinto al final
+const layMemo={};
+function layBays(L,max){const key=L+'|'+max;if(layMemo[key])return layMemo[key];let b=null;const ok=LAYL.filter(l=>l<=max+1e-9);
+ for(const len of ok)for(let n=1;n<=80;n++)for(const ex of[0,...ok]){if(ex===len)continue;const tot=n*len+ex,e=Math.abs(tot-L),sc=e+.08*(n+(ex?1:0));if(!b||sc<b.sc-1e-9)b={sc,bays:[...Array(n).fill(len),...(ex?[ex]:[])]}}
+ return layMemo[key]=b.bays}
+const cum=a=>{const r=[0];for(const v of a)r.push(r[r.length-1]+v);return r};
+function layGrid(it){const bx=layBays(it.w,2.57),bz=layBays(it.d,2.57),dt=.06,yTop=Math.max(.1,it.h-dt-.03),lv=[];for(let y=.3;y<yTop-.25;y+=.5)lv.push(y);return{bx,bz,nx:bx.length,nz:bz.length,xs:cum(bx),zs:cum(bz),dt,yTop,lv}}
+const sum=a=>a.reduce((s,v)=>s+v,0);
+// placas Filling: 2 × 1 m (y de 1 o 0,5 m para completar)
+function fillPieces(L,big){const p=[];let r=Math.round(L*2)/2;while(r>=big-1e-9){p.push(big);r=Math.round((r-big)*2)/2}while(r>=1-1e-9){p.push(1);r=Math.round((r-1)*2)/2}if(r>1e-9)p.push(.5);return p}
+function fixTar(i){if(i.model==='layher'){const g=layGrid(i);i.w=r2(sum(g.bx));i.d=r2(sum(g.bz));if(i.h<.4)i.h=.4}
+ else if(i.model==='filling'){i.w=Math.max(1,Math.round(i.w*2)/2);i.d=Math.max(.5,Math.round(i.d*2)/2);if(i.h<.2)i.h=.2}}
+function fixBar(i){if(i.model==='layher')i.w=r2(sum(layBays(i.w,3.07)))}
+const MSETS={persona:MODELS,luz:LUCES,parlante:PARL,tarima:TAR,baranda:BAR};
 const COLORS=['#30353c','#1c1c1c','#6b7280','#8b5a2b','#c3c9d1','#b42318','#1d4ed8','#15803d','#3d5a80','#e5e7eb'];
 const defSheet=()=>({titulo:'Plano de escenario',cliente:'',lugar:'',fecha:today(),dibujo:'',rev:'1',notas:'Medidas en metros.\nVerificar el lugar antes del armado.',papel:'A4',ver3d:true,dos3d:true,mat:true,cotas:true});
 const isV=i=>i.h>Math.max(i.w,i.d);
@@ -469,6 +486,7 @@ function migrate(s){
   if(type==='persona'){o.model=MODELS[i.model]?i.model:'parado';fixPerson(o)}
   if(type==='parlante'){o.model=PARL[i.model]?i.model:'caja';if(o.model==='linearray'){o.n=Math.round(numOr(i.n,8,1,24));o.splay=numOr(i.splay,3,0,15)}}
   if(type==='luz'){o.model=LUCES[i.model]?i.model:'beam';o.on=i.on==null?null:Math.floor(numOr(i.on,0,0,1e9))||null}
+  if(type==='tarima')o.model=TAR[i.model]?i.model:'comun';if(type==='baranda')o.model=BAR[i.model]?i.model:'comun';
   if(type==='pantalla'&&i.tc!=null)o.tc=strOr(i.tc,'',40);
   out.items.push(o)}
  return out}
@@ -706,7 +724,8 @@ function normalize(){
  for(const i of S.items){
  if(i.type==='persona')fixPerson(i);
  else if(i.type==='luz'){const m=LUCES[i.model]||LUCES.beam;i.w=m.w;i.d=m.d;i.h=m.h;if(i.on){const t=get(i.on);if(t&&t.type==='truss'&&!isV(t))attach(i,t);else i.on=null}}
- else if(i.type==='parlante'&&i.model==='linearray')fixLA(i)}}
+ else if(i.type==='parlante'&&i.model==='linearray')fixLA(i);
+ else if(i.type==='tarima')fixTar(i);else if(i.type==='baranda')fixBar(i)}}
 
 /* cotas (las dibuja el usuario, pegadas al piso) */
 const cmats={};const cmat=(hi,dt)=>{const k=hi+'|'+dt+'|'+CFG.cvd;return cmats[k]||(cmats[k]=keep(new THREE.LineBasicMaterial({color:cvdCol(hi?'cotaHi':'cota'),depthTest:dt,transparent:true})))};
@@ -724,7 +743,7 @@ function clear(g){g.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geom
 const lsz=()=>mode==='3d'?Math.min(.6,Math.max(.22,viewSize*.018)):Math.min(.75,Math.max(.28,viewSize*.024));
 function build(it){
  const g=new THREE.Group(),{w,d,h}=it,m=mat(it.c),lc=edgeCol(it.c);
- if(it.type==='tarima'){const b=box(w,h,d,m,0,h/2,0);g.add(b,outline(b,lc))}
+ if(it.type==='tarima'){if(it.model==='layher')buildLayher(g,it,m,lc);else if(it.model==='filling')buildFilling(g,it,m,lc);else{const b=box(w,h,d,m,0,h/2,0);g.add(b,outline(b,lc))}}
  else if(it.type==='truss'){
   const L=Math.max(w,d,h);let t;
   if(L===h&&h>Math.max(w,d)){t=trussGeo(h,w,d,m);t.rotation.z=Math.PI/2}
@@ -734,6 +753,12 @@ function build(it){
  else if(it.type==='pantalla'){const b=box(w,h,d,mat('#1d2430'),0,h/2,0);const p=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(w-.06,.05),Math.max(h-.06,.05)),new THREE.MeshBasicMaterial({map:screenTex(w,h,it.tc||it.name,['#1d2430','#1c1c1c','#30353c'].includes(it.c)?'#1d5bff':it.c)}));p.position.set(0,h/2,d/2+.003);g.add(b,p)}
  else if(it.type==='parlante')buildSpeaker(g,it);
  else if(it.type==='luz')buildLight(g,it);
+ else if(it.type==='baranda'&&it.model==='layher'){
+  // Layher: verticales Ø 48,3 mm cada un largo de larguero, larguero a 0,5 m y a la altura de la baranda, rodapié de 15 cm
+  const b=layBays(w,3.07),xs=cum(b),P=(x,y)=>new V3(x,y,0),st=mat('#c3c9d1');
+  for(const xx of xs){const x=-w/2+xx;g.add(cyl(P(x,0),P(x,h+.05),.024,st),box(.15,.01,.15,st,x,.005,0))}
+  g.add(cyl(P(-w/2,h),P(w/2,h),.024,m));if(h>.7)g.add(cyl(P(-w/2,.5),P(w/2,.5),.024,m));
+  b.forEach((len,k)=>g.add(box(len-.05,.15,.025,mat('#8a6a43'),-w/2+xs[k]+len/2,.085,0)))}
  else if(it.type==='baranda'){
   // baranda: parantes cada 1,5 m como máximo, pasamanos arriba, travesaño al medio y zócalo
   const n=Math.max(1,Math.ceil(w/1.5)),P=(x,y)=>new V3(x,y,0);
@@ -758,6 +783,25 @@ function build(it){
  if(sel.includes(it.id)){const o=new THREE.Mesh(new THREE.BoxGeometry(w+.06,h+.06,d+.06),selMat);o.position.y=h/2;o.renderOrder=5;g.add(o,outline(o,cvdCol('sel')))}
  const lt=showLabels&&mode!=='3d'&&labelText(it);if(lt){const s=label(lt,lsz());s.position.y=h+lsz()*.9;g.add(s)}
  meshes[it.id]=g;place(it);return g}
+function buildLayher(g,it,m,lc){
+ // andamio Allround: verticales con roseta cada 0,5 m, largueros de largo original, base regulable y piso arriba
+ const{w,d,h}=it,G=layGrid(it),st=mat('#c3c9d1'),P=(x,y,z)=>new V3(x,y,z),X=i=>-w/2+G.xs[i],Z=j=>-d/2+G.zs[j];
+ const top=box(w,G.dt,d,m,0,h-G.dt/2,0);g.add(top,outline(top,lc));
+ const pts=[];for(let i=1;i<G.nx;i++)pts.push(X(i),h+.004,-d/2,X(i),h+.004,d/2);for(let j=1;j<G.nz;j++)pts.push(-w/2,h+.004,Z(j),w/2,h+.004,Z(j));
+ if(pts.length){const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.add(new THREE.LineSegments(lg,lmat(0x80878f)))}
+ for(let i=0;i<=G.nx;i++)for(let j=0;j<=G.nz;j++){g.add(cyl(P(X(i),0,Z(j)),P(X(i),h-G.dt,Z(j)),.024,st),box(.15,.01,.15,st,X(i),.005,Z(j)))}
+ for(let j=0;j<=G.nz;j++)for(let i=0;i<G.nx;i++)g.add(cyl(P(X(i),G.yTop,Z(j)),P(X(i+1),G.yTop,Z(j)),.024,st));
+ for(let i=0;i<=G.nx;i++)for(let j=0;j<G.nz;j++)g.add(cyl(P(X(i),G.yTop,Z(j)),P(X(i),G.yTop,Z(j+1)),.024,st));
+ for(const y of G.lv){for(const zz of[-d/2,d/2])for(let i=0;i<G.nx;i++)g.add(cyl(P(X(i),y,zz),P(X(i+1),y,zz),.024,st));for(const xx of[-w/2,w/2])for(let j=0;j<G.nz;j++)g.add(cyl(P(xx,y,Z(j)),P(xx,y,Z(j+1)),.024,st))}
+ if(G.yTop>.6){const y0=G.lv[0]||.3;for(const zz of[-d/2,d/2]){g.add(cyl(P(X(0),y0,zz),P(X(1),G.yTop,zz),.02,st));if(G.nx>1)g.add(cyl(P(X(G.nx),y0,zz),P(X(G.nx-1),G.yTop,zz),.02,st))}
+  for(const xx of[-w/2,w/2])g.add(cyl(P(xx,y0,Z(0)),P(xx,G.yTop,Z(1)),.02,st))}}
+function buildFilling(g,it,m,lc){
+ // placas de 2 × 1 m con marco de aluminio de 10 cm y 4 patas cuadradas de 6 cm por placa
+ const{w,d,h}=it,al=mat('#d4d8dc'),px=fillPieces(w,2),pz=fillPieces(d,1);let x0=-w/2;
+ for(const pw of px){let z0=-d/2;for(const pd of pz){const cx=x0+pw/2,cz=z0+pd/2;
+  const fr=box(pw-.004,.08,pd-.004,al,cx,h-.06,cz),tp=box(pw-.01,.02,pd-.01,m,cx,h-.01,cz);g.add(fr,tp,outline(tp,lc));
+  if(h>.12)for(const sx of[-1,1])for(const sz of[-1,1])g.add(box(.06,h-.1,.06,al,cx+sx*(pw/2-.08),(h-.1)/2,cz+sz*(pd/2-.08)));
+  z0+=pd}x0+=pw}}
 function place(it){const g=meshes[it.id];if(!g)return;g.position.set(it.x||0,isStageId(it.id)?0:it.z,-(it.y||0));if(!isStageId(it.id))g.rotation.set((it.rx||0)*Math.PI/180,(it.rot||0)*Math.PI/180,-(it.rz||0)*Math.PI/180,'YXZ')}
 function buildStage(){
  clear(stageG);const multi=allSt().length>1;
@@ -1102,7 +1146,7 @@ function fillProps(){
  $('#f-z').closest('.f').hidden=st;
  $$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==tab);$$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
  const ms=!st&&MSETS[f.type];$('#modelf').hidden=!ms;
- if(ms){if(modelSig!==f.type){modelSig=f.type;$('#f-model').innerHTML=Object.entries(ms).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('')}$('#f-model').value=f.model}
+ if(ms){if(modelSig!==f.type){modelSig=f.type;$('#f-model').innerHTML=Object.entries(ms).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('')}$('#f-model').value=f.model||Object.keys(ms)[0]}
  $('#orientf').hidden=st||f.type!=='truss';if(!st&&f.type==='truss')$('#f-orient').value=isV(f)?'v':'h';
  $('#tcf').hidden=st||f.type!=='pantalla';if(!st&&f.type==='pantalla'&&document.activeElement!==$('#f-tc'))$('#f-tc').value=f.tc||'';
  $('#rotw').hidden=st;
@@ -1159,7 +1203,19 @@ function bomLines(){
  const L=[];
  const cnt=(arr,key,out)=>{const m=new Map();arr.forEach(i=>{const k=key(i);m.set(k,(m.get(k)||0)+1)});m.forEach((n,k)=>L.push(out(n,k)))};
  const by=t=>S.items.filter(i=>i.type===t),pl=(n,a,b)=>n===1?a:b;
- cnt(by('tarima'),i=>`${fmt(i.w)} × ${fmt(i.d)} m, alto ${fmt(i.h)} m`,(n,k)=>`${n} ${pl(n,'tarima','tarimas')} de ${k}`);
+ cnt(by('tarima'),i=>`${fmt(i.w)} × ${fmt(i.d)} m, alto ${fmt(i.h)} m${i.model==='layher'?' (Layher)':i.model==='filling'?' (Filling)':''}`,(n,k)=>`${n} ${pl(n,'tarima','tarimas')} de ${k}`);
+ {// piezas Layher (tarimas y barandas)
+  const ver=[0],led=new Map(),addL=(len,n)=>led.set(len,(led.get(len)||0)+n),pis=new Map();let dia=0,rod=new Map();
+  for(const i of by('tarima').filter(i=>i.model==='layher')){const G=layGrid(i),nv=(G.nx+1)*(G.nz+1);ver[0]+=nv;
+   for(const lx of G.bx)addL(lx,G.nz+1+G.lv.length*2);for(const lz of G.bz)addL(lz,G.nx+1+G.lv.length*2);if(G.yTop>.6)dia+=2*(G.nx>1?2:1)+2;
+   for(const lx of G.bx)for(const lz of G.bz){const k=`${fmt(Math.max(lx,lz))} × ${fmt(Math.min(lx,lz))} m`;pis.set(k,(pis.get(k)||0)+1)}}
+  for(const i of by('baranda').filter(i=>i.model==='layher')){const b=layBays(i.w,3.07);ver[0]+=b.length+1;for(const len of b){addL(len,i.h>.7?2:1);rod.set(len,(rod.get(len)||0)+1)}}
+  if(ver[0]){L.push(`Layher: ${ver[0]} verticales con ${ver[0]} bases regulables`);
+   [...led].sort((a,b)=>b[0]-a[0]).forEach(([len,n])=>L.push(`Layher: ${n} ${pl(n,'larguero','largueros')} de ${fmt(len)} m`));
+   if(dia)L.push(`Layher: ${dia} diagonales`);pis.forEach((n,k)=>L.push(`Layher: piso para ${n} ${pl(n,'módulo','módulos')} de ${k}`));
+   [...rod].sort((a,b)=>b[0]-a[0]).forEach(([len,n])=>L.push(`Layher: ${n} ${pl(n,'rodapié','rodapiés')} de ${fmt(len)} m`))}}
+ {const pc=new Map(),pt=new Map();for(const i of by('tarima').filter(i=>i.model==='filling')){const px=fillPieces(i.w,2),pz=fillPieces(i.d,1);for(const a of px)for(const b of pz){const k=`${fmt(Math.max(a,b))} × ${fmt(Math.min(a,b))} m`;pc.set(k,(pc.get(k)||0)+1);const hk=fmt(r2(i.h-.1));pt.set(hk,(pt.get(hk)||0)+4)}}
+  pc.forEach((n,k)=>L.push(`Filling: ${n} ${pl(n,'placa','placas')} de ${k}`));pt.forEach((n,k)=>L.push(`Filling: ${n} patas de ${k} m`))}
  const th=by('truss').filter(i=>!isV(i));if(th.length)L.push(`Truss: ${fmt(th.reduce((s,i)=>s+Math.max(i.w,i.d),0))} m en ${th.length} ${pl(th.length,'tramo','tramos')}`);
  cnt(by('truss').filter(isV),i=>fmt(i.h),(n,k)=>`${n} ${pl(n,'torre','torres')} de ${k} m`);
  const pa=by('pantalla');cnt(pa,i=>`${fmt(i.w)} × ${fmt(i.h)} m`,(n,k)=>`${n} ${pl(n,'pantalla','pantallas')} LED de ${k}`);
@@ -1238,6 +1294,8 @@ function drawPlan(P,ax,ay,aw,ah,s,cx,cy){
    if(it.type==='escalera'){const n=it.steps||Math.ceil(it.h/.18);for(let i=1;i<n;i++)L(lerp(c[0],c[3],i/n),lerp(c[1],c[2],i/n),e)}
    else if(it.type==='valla'){const n=it.n||1;for(let i=1;i<n;i++)L(lerp(c[0],c[1],i/n),lerp(c[3],c[2],i/n),e)}
    else if(it.type==='rampa')L(lerp(c[0],c[1],.5),lerp(c[3],c[2],.5),e);
+   else if(it.type==='tarima'&&it.model==='layher'){const G=layGrid(it);const W=G.xs[G.nx],D=G.zs[G.nz];for(let i=1;i<G.nx;i++)L(lerp(c[0],c[1],G.xs[i]/W),lerp(c[3],c[2],G.xs[i]/W),e);for(let j=1;j<G.nz;j++)L(lerp(c[0],c[3],G.zs[j]/D),lerp(c[1],c[2],G.zs[j]/D),e)}
+   else if(it.type==='tarima'&&it.model==='filling'){let a=0;const px=fillPieces(it.w,2),pz=fillPieces(it.d,1);for(const p of px.slice(0,-1)){a+=p/it.w;L(lerp(c[0],c[1],a),lerp(c[3],c[2],a),e)}a=0;for(const p of pz.slice(0,-1)){a+=p/it.d;L(lerp(c[0],c[3],a),lerp(c[1],c[2],a),e)}}
    else if(it.type==='truss'&&!isV(it)){const lng=it.w>=it.d,n=Math.max(1,Math.round(Math.max(it.w,it.d)/.6));for(let i=0;i<n;i++){const t1=i/n,t2=(i+1)/n;if(lng)L(lerp(i%2?c[3]:c[0],i%2?c[2]:c[1],t1),lerp(i%2?c[0]:c[3],i%2?c[1]:c[2],t2),'#555b63');else L(lerp(i%2?c[1]:c[0],i%2?c[2]:c[3],t1),lerp(i%2?c[0]:c[1],i%2?c[3]:c[2],t2),'#555b63')}}
    else if(it.type==='truss'){L(c[0],c[2],'#555b63');L(c[1],c[3],'#555b63')}}
   if(showLabels)for(const it of its){const t=labelText(it);if(!t)continue;const sz=Math.max(1.5,Math.min(2.4,.28*k)),w=P.tw(t,sz,true)+1.6;P.rect(X(it.x)-w/2,Y(it.y)-sz*.8,w,sz*1.3,'#1b1f25');P.text(t,X(it.x),Y(it.y)+sz*.28,sz,true,'#ffffff','center')}
@@ -1263,7 +1321,7 @@ function drawSheet(P,W,H){
    P.image(img,x0,yt,cw,h3);const t=sx>0?'VISTA 3D':'VISTA 3D · OTRO LADO';P.rect(x0+1.5,yt+1.5*f,P.tw(t,3*f,true)+3,5.2*f,'#ffffff');P.text(t,x0+3,yt+5*f,3*f,true);yt+=h3;hl(yt)}}
  // materiales: si no entran, achica la letra y si hace falta los pone en dos columnas
  if(sh.mat){const raw=bomRuns(),y0=yt+10.5*f,avail=ry-14*f-y0;let sz=2.8*f,cols=1,ls,lh2;
-  for(;;){lh2=sz*1.4;ls=raw.flatMap(l=>wrapRuns(P,[{t:'• '},...l],(cw-6)/cols-(cols>1?1.5:0),sz));if(Math.ceil(ls.length/cols)*lh2<=avail||(cols===2&&sz<=1.6*f))break;if(sz>2.1*f)sz-=.2*f;else{cols=2;sz=2.6*f}}
+  for(;;){lh2=sz*1.4;ls=raw.flatMap(l=>wrapRuns(P,[{t:'• '},...l],(cw-6)/cols-(cols>1?1.5:0),sz));if(Math.ceil(ls.length/cols)*lh2<=avail||(cols===2&&sz<=1.6*f))break;if(cols===1&&sz<=2.1*f){cols=2;sz=2.6*f}else sz-=.2*f}
   P.text('MATERIALES',x0+3,yt+5.5*f,3*f,true);const per=Math.ceil(ls.length/cols);
   ls.forEach((l,i)=>{const c=Math.floor(i/per),yy=y0+(i%per)*lh2;if(yy<=ry-12*f){const x1=x0+3+c*(cw-6)/cols;let xx=x1;for(const s of l){P.text(s.t,xx,yy,sz,!!s.b,s.c||'#111111');xx+=P.tw(s.t,sz,!!s.b)}}});yt=Math.min(y0+(per-1)*lh2+3*f,ry-10*f);hl(yt)}
  P.text('NOTAS',x0+3,yt+5.5*f,3*f,true);{let nz=2.8*f,nl;for(;;){nl=wrapP(P,sh.notas,cw-6,nz);if(yt+9.5*f+nl.length*nz*1.4<=ry-1.5||nz<=1.6*f)break;nz-=.2*f}let yy=yt+10.5*f;for(const l of nl){if(yy>ry-1)break;P.text(l,x0+3,yy,nz);yy+=nz*1.4}}
@@ -1477,6 +1535,7 @@ document.addEventListener('change',e=>{
  else if(t.id==='f-model'&&selItems().length){snapshot();const f0=selItems()[0],ms=MSETS[f0.type]||{},shorts=new Set([...Object.values(ms).map(m=>m.s),T[f0.type].n]);
   for(const it of selItems())if(it.type===f0.type&&ms[t.value]){const was=it.model,m=ms[t.value];it.model=t.value;
    if(it.type==='parlante'){if(t.value==='linearray'){it.n=it.n||8;if(it.splay==null)it.splay=3;it.w=1;fixLA(it);if(was!=='linearray')it.z=r2(Math.max(0,7-it.h))}else{it.w=m.w;it.d=m.d;it.h=m.h;if(was==='linearray')it.z=0}}
+   if(it.type==='baranda'&&t.value==='layher'&&was!=='layher')it.h=1;
    const mm=/^(.+) \d+$/.exec(it.name);if(mm&&shorts.has(mm[1])){it.name='';it.name=nextName(m.s)}}
   commit()}
  else if(t.id==='f-orient'){snapshot();for(const it of selItems())if(it.type==='truss'){const L=Math.max(it.w,it.d,it.h),sz=Math.min(it.w,it.d,it.h);if(t.value==='v'){it.h=L;it.w=it.d=sz;it.z=0}else{it.w=L;it.d=it.h=sz;if(it.z<.01)it.z=5.71}}commit()}
