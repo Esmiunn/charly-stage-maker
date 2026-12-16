@@ -754,11 +754,11 @@ function build(it){
  else if(it.type==='parlante')buildSpeaker(g,it);
  else if(it.type==='luz')buildLight(g,it);
  else if(it.type==='baranda'&&it.model==='layher'){
-  // Layher: verticales Ø 48,3 mm cada un largo de larguero, larguero a 0,5 m y a la altura de la baranda, rodapié de 15 cm
+  // Layher: verticales Ø 48,3 mm cada un largo de larguero, larguero a 0,5 m y a la altura de la baranda
   const b=layBays(w,3.07),xs=cum(b),P=(x,y)=>new V3(x,y,0),st=mat('#c3c9d1');
   for(const xx of xs){const x=-w/2+xx;g.add(cyl(P(x,0),P(x,h+.05),.024,st),box(.15,.01,.15,st,x,.005,0))}
   g.add(cyl(P(-w/2,h),P(w/2,h),.024,m));if(h>.7)g.add(cyl(P(-w/2,.5),P(w/2,.5),.024,m));
-  b.forEach((len,k)=>g.add(box(len-.05,.15,.025,mat('#8a6a43'),-w/2+xs[k]+len/2,.085,0)))}
+}
  else if(it.type==='baranda'){
   // baranda: parantes cada 1,5 m como máximo, pasamanos arriba, travesaño al medio y zócalo
   const n=Math.max(1,Math.ceil(w/1.5)),P=(x,y)=>new V3(x,y,0);
@@ -860,9 +860,13 @@ function loadVenueModel(v){if(vmodels[v]||vload[v]||!THREE.GLTFLoader)return;vlo
  const s=document.createElement('script');s.src=VMODEL[v];s.onerror=fail;s.onload=()=>{try{
   const b64=(window.CSM_VENUE||{})[v];if(!b64)return fail('vacío');const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);delete window.CSM_VENUE[v];
   const l=new THREE.GLTFLoader();if(THREE.DRACOLoader){const d=new THREE.DRACOLoader();d.setDecoderPath('vendor/draco/');d.setDecoderConfig({type:'js'});l.setDRACOLoader(d)}
-  l.parse(u.buffer,'',gl=>{gl.scene.traverse(o=>{if(o.isMesh){o.geometry.userData.keep=1;if(o.material)o.material.userData.keep=1}});vmodels[v]=gl.scene;if(S.venue===v){venueSig='';rebuild()}},fail)}catch(e){fail(e)}};
+  l.parse(u.buffer,'',gl=>{gl.scene.traverse(o=>{if(o.isMesh){o.geometry.userData.keep=1;if(o.material)o.material.userData.keep=1}});vmodels[v]=gl.scene;venueCenter(gl.scene);if(S.venue===v){venueSig='';rebuild()}},fail)}catch(e){fail(e)}};
  document.head.appendChild(s)}
-function placeModel(v,g,zb){if(!vmodels[v]){loadVenueModel(v);return false}const m=vmodels[v].clone(true);m.position.set(0,0,-(zb+1));g.add(m);
+// centra el lugar con el escenario: usa el piso más grande (la cancha); si no hay, el centro del modelo
+function venueCenter(sc){let big=null;const all=new THREE.Box3().setFromObject(sc);
+ sc.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o),z=b.getSize(new V3());if(z.y<.5&&b.max.y<1&&z.x>8&&z.z>8&&(!big||z.x*z.z>big.a))big={a:z.x*z.z,b}});
+ sc.userData.cx=((big?big.b:all).min.x+(big?big.b:all).max.x)/2}
+function placeModel(v,g,zb){if(!vmodels[v]){loadVenueModel(v);return false}const m=vmodels[v].clone(true);m.position.set(-(vmodels[v].userData.cx||0),0,-(zb+1));g.add(m);
  if(v==='arena'){const fl=new THREE.Mesh(new THREE.PlaneGeometry(28.96,39.05),mat('#3d4148'));fl.rotation.x=-Math.PI/2;fl.position.set(0,.01,-(zb+1)+39.05/2);fl.receiveShadow=true;g.add(fl)}
  return true}
 /* Transparencia automática: lo del lugar (paredes, bandeja, techo, tribunas) que queda entre la cámara y el
@@ -1205,15 +1209,14 @@ function bomLines(){
  const by=t=>S.items.filter(i=>i.type===t),pl=(n,a,b)=>n===1?a:b;
  cnt(by('tarima'),i=>`${fmt(i.w)} × ${fmt(i.d)} m, alto ${fmt(i.h)} m${i.model==='layher'?' (Layher)':i.model==='filling'?' (Filling)':''}`,(n,k)=>`${n} ${pl(n,'tarima','tarimas')} de ${k}`);
  {// piezas Layher (tarimas y barandas)
-  const ver=[0],led=new Map(),addL=(len,n)=>led.set(len,(led.get(len)||0)+n),pis=new Map();let dia=0,rod=new Map();
+  const ver=[0],led=new Map(),addL=(len,n)=>led.set(len,(led.get(len)||0)+n),pis=new Map();let dia=0;
   for(const i of by('tarima').filter(i=>i.model==='layher')){const G=layGrid(i),nv=(G.nx+1)*(G.nz+1);ver[0]+=nv;
    for(const lx of G.bx)addL(lx,G.nz+1+G.lv.length*2);for(const lz of G.bz)addL(lz,G.nx+1+G.lv.length*2);if(G.yTop>.6)dia+=2*(G.nx>1?2:1)+2;
    for(const lx of G.bx)for(const lz of G.bz){const k=`${fmt(Math.max(lx,lz))} × ${fmt(Math.min(lx,lz))} m`;pis.set(k,(pis.get(k)||0)+1)}}
-  for(const i of by('baranda').filter(i=>i.model==='layher')){const b=layBays(i.w,3.07);ver[0]+=b.length+1;for(const len of b){addL(len,i.h>.7?2:1);rod.set(len,(rod.get(len)||0)+1)}}
+  for(const i of by('baranda').filter(i=>i.model==='layher')){const b=layBays(i.w,3.07);ver[0]+=b.length+1;for(const len of b)addL(len,i.h>.7?2:1)}
   if(ver[0]){L.push(`Layher: ${ver[0]} verticales con ${ver[0]} bases regulables`);
    [...led].sort((a,b)=>b[0]-a[0]).forEach(([len,n])=>L.push(`Layher: ${n} ${pl(n,'larguero','largueros')} de ${fmt(len)} m`));
-   if(dia)L.push(`Layher: ${dia} diagonales`);pis.forEach((n,k)=>L.push(`Layher: piso para ${n} ${pl(n,'módulo','módulos')} de ${k}`));
-   [...rod].sort((a,b)=>b[0]-a[0]).forEach(([len,n])=>L.push(`Layher: ${n} ${pl(n,'rodapié','rodapiés')} de ${fmt(len)} m`))}}
+   if(dia)L.push(`Layher: ${dia} diagonales`);pis.forEach((n,k)=>L.push(`Layher: piso para ${n} ${pl(n,'módulo','módulos')} de ${k}`));}}
  {const pc=new Map(),pt=new Map();for(const i of by('tarima').filter(i=>i.model==='filling')){const px=fillPieces(i.w,2),pz=fillPieces(i.d,1);for(const a of px)for(const b of pz){const k=`${fmt(Math.max(a,b))} × ${fmt(Math.min(a,b))} m`;pc.set(k,(pc.get(k)||0)+1);const hk=fmt(r2(i.h-.1));pt.set(hk,(pt.get(hk)||0)+4)}}
   pc.forEach((n,k)=>L.push(`Filling: ${n} ${pl(n,'placa','placas')} de ${k}`));pt.forEach((n,k)=>L.push(`Filling: ${n} patas de ${k} m`))}
  const th=by('truss').filter(i=>!isV(i));if(th.length)L.push(`Truss: ${fmt(th.reduce((s,i)=>s+Math.max(i.w,i.d),0))} m en ${th.length} ${pl(th.length,'tramo','tramos')}`);
