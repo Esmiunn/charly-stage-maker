@@ -117,7 +117,7 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--a
 .lockb{width:100%;margin-bottom:10px;min-height:40px}
 .lockb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lockb[aria-pressed=true]{background:#b42318;border-color:#b42318;color:#fff}
-.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{width:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid var(--line)}
+.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--acc)}#clw button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}.sw .cauto{background:conic-gradient(#0b3d91 0 50%,#fff 0)}.sw button{width:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid var(--line)}
 .note{font-size:14px;color:var(--mut)}
 #sheetv{display:none;overflow:auto;background:#9aa1a9;padding:20px;min-height:0}
 #sheetv canvas{display:block;width:100%;max-width:1200px;height:auto;margin:0 auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.3)}
@@ -287,7 +287,12 @@ pre{background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;f
       <div id="cprops" hidden>
         <h2 style="font-size:20px;color:var(--ink)">Cota</h2>
         <p id="cval"></p>
+        <div class="f"><span>Color</span><div class="sw" id="ccolors"></div></div>
+        <div class="f"><span>Grosor de línea</span><div class="grid2" id="clw"><button data-clw="1">Fina</button><button data-clw="2">Mediana</button><button data-clw="3.5">Gruesa</button><button data-clw="5">Muy gruesa</button></div></div>
+        <div id="csz"></div>
+        <button id="callc" style="width:100%;margin-bottom:8px">Usar este estilo en todas las cotas</button>
         <div class="grid2"><button id="cdel">Borrar cota</button><button id="delallc">Borrar todas</button></div>
+        <p class="note" style="margin-top:8px">Arrastrá la cota para moverla, o agarrala de una punta para estirarla.</p>
       </div>
       <div id="props" hidden>
         <h2 id="ptitle"></h2>
@@ -469,7 +474,7 @@ function migrate(s){
  if(Array.isArray(s.bomRich))out.bomRich=s.bomRich.slice(0,300).filter(Array.isArray).map(l=>l.slice(0,50).filter(r=>r&&typeof r==='object').map(r=>({t:strOr(r.t,'',500),...(/^#[0-9a-f]{6}$/i.test(r.c)&&r.c.toLowerCase()!=='#111111'?{c:r.c.toLowerCase()}:{}),...(r.b===true?{b:true}:{})})).filter(r=>r.t));
  const pt=p=>Array.isArray(p)?[numOr(p[0],0),numOr(p[1],0)]:[0,0];
  out.texts=(Array.isArray(s.texts)?s.texts:[]).filter(t=>t&&typeof t==='object').slice(0,500).map((t,k)=>({id:'tx'+(String(t.id).replace(/^tx/,'').replace(/[^a-z0-9]/gi,'').slice(0,20)||k),x:numOr(t.x,0),y:numOr(t.y,0),z:.3,t:strOr(t.t,'Texto',200),s:numOr(t.s,.5,.1,5),...(t.hidden===true?{hidden:true}:{}),...(t.locked===true?{locked:true}:{})}));
- out.cotas=(Array.isArray(s.cotas)?s.cotas:[]).filter(c=>c&&typeof c==='object').slice(0,500).map((c,k)=>({id:'c'+(String(c.id).replace(/[^a-z0-9]/gi,'').slice(0,20)||k),a:pt(c.a),b:pt(c.b)}));
+ out.cotas=(Array.isArray(s.cotas)?s.cotas:[]).filter(c=>c&&typeof c==='object').slice(0,500).map((c,k)=>({id:'c'+(String(c.id).replace(/[^a-z0-9]/gi,'').slice(0,20)||k),a:pt(c.a),b:pt(c.b),...(/^#[0-9a-f]{6}$/i.test(c.c)?{c:c.c}:{}),...(c.lw!=null?{lw:numOr(c.lw,2,1,8)}:{}),...(c.s!=null?{s:numOr(c.s,1,.5,3)}:{})}));
  const seen=new Set();out.items=[];
  for(const i of s.items.slice(0,2000)){
   if(!i||typeof i!=='object')continue;
@@ -640,7 +645,7 @@ function label(text,size,ct){
  x.font=font;c.width=Math.ceil(x.measureText(text).width)+28;c.height=fs+22;x.font=font;
  x.textBaseline='middle';
  if(ct==='txt'||ct==='txthi'){x.lineJoin='round';x.lineWidth=12;x.strokeStyle='#fff';x.strokeText(text,14,c.height/2+2);x.fillStyle=ct==='txthi'?'#1d5bff':'#111';x.fillText(text,14,c.height/2+2)}
- else if(ct){x.lineJoin='round';x.lineWidth=12;x.strokeStyle='#fff';x.strokeText(text,14,c.height/2+2);x.fillStyle=cvdCol(ct==='hi'?'cotaHi':'cota');x.fillText(text,14,c.height/2+2)}
+ else if(ct){x.lineJoin='round';x.lineWidth=12;x.strokeStyle='#fff';x.strokeText(text,14,c.height/2+2);x.fillStyle=typeof ct==='string'&&ct[0]==='#'?ct:cvdCol(ct==='hi'?'cotaHi':'cota');x.fillText(text,14,c.height/2+2)}
  else{x.fillStyle='rgba(15,18,23,.85)';x.beginPath();x.roundRect?x.roundRect(0,0,c.width,c.height,14):x.rect(0,0,c.width,c.height);x.fill();x.fillStyle='#fff';x.fillText(text,14,c.height/2+2)}
  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(size*c.width/c.height,size,1);s.renderOrder=10;return s}
@@ -729,13 +734,20 @@ function normalize(){
 
 /* cotas (las dibuja el usuario, pegadas al piso) */
 const cmats={};const cmat=(hi,dt)=>{const k=hi+'|'+dt+'|'+CFG.cvd;return cmats[k]||(cmats[k]=keep(new THREE.LineBasicMaterial({color:cvdCol(hi?'cotaHi':'cota'),depthTest:dt,transparent:true})))};
+// línea de cota con su propio grosor (si no hay líneas gruesas disponibles, queda fina)
+function cotaLine(arr,col,w,dt,op=1){if(!THREE.LineSegments2||w<=1&&op===1){const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));return new THREE.LineSegments(ge,new THREE.LineBasicMaterial({color:col,depthTest:dt,transparent:op<1,opacity:op}))}
+ const k='cota|'+col+'|'+w+'|'+dt+'|'+op,m=fats[k]||(fats[k]=keep(new THREE.LineMaterial({color:col,linewidth:w,depthTest:dt,transparent:op<1,opacity:op,resolution:new THREE.Vector2(view.clientWidth||800,view.clientHeight||600)})));
+ return new THREE.LineSegments2(new THREE.LineSegmentsGeometry().setPositions(arr),m)}
 function cotaDraw(c,hi){
  const sz=lsz(),y=.03,a=new V3(c.a[0],y,-c.a[1]),b=new V3(c.b[0],y,-c.b[1]),L=Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1]);if(L<.01)return;
  const dir=b.clone().sub(a).normalize(),od=new V3(-dir.z,0,dir.x);if(od.z>1e-6||(Math.abs(od.z)<1e-6&&od.x<0))od.negate();
  const dt=mode==='3d',e=sz*.3,tk=dir.clone().add(od).normalize().multiplyScalar(sz*.28);
  const pts=[a.clone().addScaledVector(od,-e),a.clone().addScaledVector(od,e),b.clone().addScaledVector(od,-e),b.clone().addScaledVector(od,e),a,b,a.clone().sub(tk),a.clone().add(tk),b.clone().sub(tk),b.clone().add(tk)];
- const l=segs(pts.flatMap(p=>[p.x,p.y,p.z]),cvdCol(hi?'cotaHi':'cota'),dt,cmat(!!hi,dt));l.renderOrder=9;cotaG.add(l);
- const s=label(fmt(L)+' m',sz*.95,hi?'hi':true);s.material.depthTest=dt;s.position.copy(a).add(b).multiplyScalar(.5).addScaledVector(od,sz*.55);if(dt)s.position.y+=sz*.5;s.renderOrder=11;cotaG.add(s)}
+ const draft=c===cdraft,col=draft?cvdCol('cotaHi'):c.c||cvdCol('cota'),w=c.lw||CFG.lw,arr=pts.flatMap(p=>[p.x,p.y,p.z]);
+ const l=cotaLine(arr,col,w,dt);l.renderOrder=9;cotaG.add(l);
+ if(hi&&!draft){const h=cotaLine([a.x,a.y,a.z,b.x,b.y,b.z],cvdCol('cotaHi'),w+5,dt,.28);h.renderOrder=8;cotaG.add(h);
+  for(const p of[a,b]){const m=new THREE.Mesh(new THREE.CircleGeometry(sz*.16,20),new THREE.MeshBasicMaterial({color:cvdCol('cotaHi'),depthTest:false,transparent:true}));m.rotation.x=-Math.PI/2;m.position.set(p.x,.05,p.z);m.renderOrder=12;cotaG.add(m)}}
+ const s=label(fmt(L)+' m',sz*.95*(c.s||1),draft?'hi':col);s.material.depthTest=dt;s.position.copy(a).add(b).multiplyScalar(.5).addScaledVector(od,sz*(.07+.48*(c.s||1)));if(dt)s.position.y+=sz*.5;s.renderOrder=11;cotaG.add(s)}
 function buildCotas(){clear(cotaG);if(!showCotas||mode==='frente'||mode==='lado')return;for(const c of S.cotas)cotaDraw(c,c.id===selCota);if(cdraft)cotaDraw(cdraft,true)}
 
 let meshes={},hits=[];
@@ -975,7 +987,7 @@ const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
 function cast(e){const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam)}
 let drag=null,down=null;
 const TOOLHINT='Cota: clic en un punto y después en el otro · Se pega a esquinas y bordes · Esc: terminar';
-let cA=null,cdraft=null;
+let cA=null,cdraft=null,cdrag=null,snapSkip=null;
 const floorPlane=new THREE.Plane(new V3(0,1,0),0);
 function floorPt(e){cast(e);const p=new V3();return ray.ray.intersectPlane(floorPlane,p)?[p.x,-p.z]:null}
 const snapThr=()=>cam===orth?(orth.right-orth.left)/orth.zoom/cv.clientWidth*16:.3;
@@ -985,7 +997,7 @@ function snapInfo(p,from){
  if(!magnet)return{p:[r2(snap(p[0])),r2(snap(p[1]))],kind:'grid'};// sin imán la cota no se pega a nada
  const t=snapThr(),polys=[...allSt().map(s=>{const r=stRect(s);return[[r.x1,r.y1],[r.x2,r.y1],[r.x2,r.y2],[r.x1,r.y2]]}),...S.items.filter(i=>!i.hidden).map(corners)],pts=[];
  for(const P of polys){for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4];pts.push(a,[(a[0]+b[0])/2,(a[1]+b[1])/2])}pts.push([(P[0][0]+P[2][0])/2,(P[0][1]+P[2][1])/2])}
- for(const c of S.cotas)pts.push(c.a,c.b);
+ for(const c of S.cotas)if(c!==snapSkip)pts.push(c.a,c.b);
  let best=null,bd=t*1.4,kind='grid';
  for(const q of pts){const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=q;kind='pt'}}
  if(!best){bd=t;for(const P of polys)for(let i=0;i<4;i++){const q=projSeg(p,P[i],P[(i+1)%4]),d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=q;kind='edge'}}}
@@ -1015,7 +1027,11 @@ cv.addEventListener('pointerdown',e=>{
  if(ttool){const p=floorPt(e);if(!p)return;controls.enabled=false;down=null;snapshot();
   const tx={id:'tx'+Date.now().toString(36),x:r2(p[0]),y:r2(p[1]),z:.3,t:'Texto',s:.5};S.texts.push(tx);setTT(false);sel=[];selCota=selTxt=null;selTxt=tx.id;commit();
   inlineEdit(e,tx.t,v=>{const t=v.trim().slice(0,200);if(t){tx.t=t;commit()}});return}
- if(mode==='planta'&&showCotas&&S.cotas.length){const p=floorPt(e),c=p&&S.cotas.find(c=>segD(p,c)<snapThr()*.6);if(c){selCota=c.id;sel=[];down=null;controls.enabled=false;refresh();return}}
+ if((mode==='planta'||mode==='3d')&&showCotas&&S.cotas.length){const p=floorPt(e),t=snapThr(),dE=(c,k)=>Math.hypot(p[0]-c[k][0],p[1]-c[k][1]);
+  const cur=p&&S.cotas.find(c=>c.id===selCota),c=p&&(cur&&(dE(cur,'a')<t||dE(cur,'b')<t||segD(p,cur)<t*.6)?cur:S.cotas.find(c=>segD(p,c)<t*.6));
+  if(c){selCota=c.id;sel=[];selTxt=null;down=null;controls.enabled=false;
+   const end=dE(c,'a')<t&&dE(c,'a')<=dE(c,'b')?'a':dE(c,'b')<t?'b':null;
+   cdrag={c,end,p0:p,a0:[...c.a],b0:[...c.b],snap:JSON.stringify(S),moved:false};cv.setPointerCapture(e.pointerId);refresh();return}}
  cast(e);down={x:e.clientX,y:e.clientY,empty:false,stage:false};
  const h=ray.intersectObjects(hits,false)[0];
  if(!h){down.empty=true;return}
@@ -1036,6 +1052,10 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
  if(ctool){const p=floorPt(e);if(p){const i=snapInfo(p,cA);showMark(i);if(cA){cdraft={a:cA,b:i.p};buildCotas()}}return}
+ if(cdrag){const p=floorPt(e);if(!p)return;const c=cdrag.c;
+  if(cdrag.end){snapSkip=c;const i=snapInfo(p,cdrag.end==='a'?c.b:c.a);snapSkip=null;showMark(i);c[cdrag.end]=i.p}
+  else{const dx=r2(snap(p[0]-cdrag.p0[0])),dy=r2(snap(p[1]-cdrag.p0[1]));if(!dx&&!dy&&!cdrag.moved)return;c.a=[r2(cdrag.a0[0]+dx),r2(cdrag.a0[1]+dy)];c.b=[r2(cdrag.b0[0]+dx),r2(cdrag.b0[1]+dy)]}
+  cdrag.moved=true;buildCotas();fillProps();return}
  if(!drag)return;cast(e);const p=new V3();if(!ray.ray.intersectPlane(drag.plane,p))return;
  const dv=p.sub(drag.p0);let dX=dv.x,dY=-dv.z,dZ=dv.y;
  if(mode==='3d'||mode==='planta')dZ=0;if(mode==='frente')dY=0;if(mode==='lado')dX=0;
@@ -1049,6 +1069,7 @@ cv.addEventListener('pointermove',e=>{
 });
 cv.addEventListener('pointerup',e=>{
  controls.enabled=true;
+ if(cdrag){const c=cdrag.c;mark.visible=false;if(cdrag.moved){if(Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1])<.02){c.a=cdrag.a0;c.b=cdrag.b0}hist.push(cdrag.snap);if(hist.length>150)hist.shift();fut=[];commit()}cdrag=null;return}
  if(drag){if(drag.moved){hist.push(drag.snap);fut=[];
    // jerarquía automática: si soltás algo arriba de otro escenario, pasa a pertenecer a ese escenario
    for(const it of selItems())if(!TECH.has(it.type)){const c={x1:it.x,x2:it.x,y1:it.y,y2:it.y},to=allSt().find(s=>!s.hidden&&it.x>stRect(s).x1&&it.x<stRect(s).x2&&it.y>stRect(s).y1&&it.y<stRect(s).y2);if(to)it.parent=to.id}
@@ -1133,7 +1154,11 @@ function fillProps(){
  const tx=selTxt&&(S.texts||[]).find(t=>t.id===selTxt);$('#tprops').hidden=!tx;
  if(tx){$('#none').hidden=true;$('#props').hidden=true;$('#cprops').hidden=true;if(!$('#tsz').innerHTML)$('#tsz').innerHTML=num('t-s','Tamaño de letra','data-tk="s"');if(document.activeElement!==$('#t-text'))$('#t-text').value=tx.t;setVal('#t-s',tx.s);return}
  const cs=selCota&&S.cotas.find(c=>c.id===selCota);$('#cprops').hidden=!cs;
- if(cs){$('#none').hidden=true;$('#props').hidden=true;$('#cval').textContent=`Mide ${fmt(Math.hypot(cs.b[0]-cs.a[0],cs.b[1]-cs.a[1]))} m`;return}
+ if(cs){$('#none').hidden=true;$('#props').hidden=true;$('#cval').textContent=`Mide ${fmt(Math.hypot(cs.b[0]-cs.a[0],cs.b[1]-cs.a[1]))} m`;
+  const P=palette(),cur=cs.c||'',cs2=[...P,...(CFG.custom||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)&&!P.includes(c))];
+  const sig=cs2.join()+'|'+cur;if($('#ccolors').dataset.sig!==sig){$('#ccolors').dataset.sig=sig;$('#ccolors').innerHTML=`<button data-ccolor="" class="cauto" aria-pressed="${!cur}" title="Color automático" aria-label="Color automático"></button>`+cs2.map(c=>`<button data-ccolor="${c}" style="background:${c}" aria-pressed="${c===cur}" aria-label="Color ${c}"></button>`).join('')+'<input type="color" id="c-colorpick" title="Elegir otro color" aria-label="Elegir otro color">'}
+  const w=cs.lw||CFG.lw;$$('#clw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.clw===w));
+  if(!$('#csz').innerHTML)$('#csz').innerHTML=num('c-s','Tamaño del texto','data-ck="s"','×');setVal('#c-s',cs.s||1);return}
  const st=isStage(),its=selItems(),any=st||its.length>0;
  $('#none').hidden=any;$('#props').hidden=!any;
  if(!any){const on=S.venue==='carpa';$('#carpaf').hidden=!on;if(on){const c=carpaDims();if(!$('#carpanum').innerHTML)$('#carpanum').innerHTML=[['w','Ancho'],['l','Largo'],['h','Alto']].map(([k,l])=>num('c-'+k,l,`data-vk="${k}"`)).join('');for(const k of['w','l','h'])setVal('#c-'+k,c[k])}return}
@@ -1303,9 +1328,9 @@ function drawPlan(P,ax,ay,aw,ah,s,cx,cy){
    else if(it.type==='truss'){L(c[0],c[2],'#555b63');L(c[1],c[3],'#555b63')}}
   if(showLabels)for(const it of its){const t=labelText(it);if(!t)continue;const sz=Math.max(1.5,Math.min(2.4,.28*k)),w=P.tw(t,sz,true)+1.6;P.rect(X(it.x)-w/2,Y(it.y)-sz*.8,w,sz*1.3,'#1b1f25');P.text(t,X(it.x),Y(it.y)+sz*.28,sz,true,'#ffffff','center')}
   if(S.sheet.cotas)for(const ct of S.cotas){const a=[X(ct.a[0]),Y(ct.a[1])],b=[X(ct.b[0]),Y(ct.b[1])],len=Math.hypot(ct.b[0]-ct.a[0],ct.b[1]-ct.a[1]);if(len<.01)continue;
-   const dx=b[0]-a[0],dy=b[1]-a[1],dl=Math.hypot(dx,dy),ux=dx/dl,uy=dy/dl;let nx=-uy,ny=ux;if(ny>0||(Math.abs(ny)<1e-6&&nx<0)){nx=-nx;ny=-ny}const cc=cvdCol('cota');
-   P.line(a[0],a[1],b[0],b[1],cc,lw);for(const p of[a,b]){P.line(p[0]-nx*1.2,p[1]-ny*1.2,p[0]+nx*1.2,p[1]+ny*1.2,cc,lw);P.line(p[0]-(ux+nx)*.6,p[1]-(uy+ny)*.6,p[0]+(ux+nx)*.6,p[1]+(uy+ny)*.6,cc,lw)}
-   P.text(fmt(len)+' m',(a[0]+b[0])/2+nx*2.2,(a[1]+b[1])/2+ny*2.2+.8,2.4,true,cc,'center')}
+   const dx=b[0]-a[0],dy=b[1]-a[1],dl=Math.hypot(dx,dy),ux=dx/dl,uy=dy/dl;let nx=-uy,ny=ux;if(ny>0||(Math.abs(ny)<1e-6&&nx<0)){nx=-nx;ny=-ny}const cc=ct.c||cvdCol('cota'),cl=.22*(ct.lw||CFG.lw),ts=ct.s||1;
+   P.line(a[0],a[1],b[0],b[1],cc,cl);for(const p of[a,b]){P.line(p[0]-nx*1.2,p[1]-ny*1.2,p[0]+nx*1.2,p[1]+ny*1.2,cc,cl);P.line(p[0]-(ux+nx)*.6,p[1]-(uy+ny)*.6,p[0]+(ux+nx)*.6,p[1]+(uy+ny)*.6,cc,cl)}
+   P.text(fmt(len)+' m',(a[0]+b[0])/2+nx*(1+1.2*ts),(a[1]+b[1])/2+ny*(1+1.2*ts)+.8*ts,2.4*ts,true,cc,'center')}
   for(const tx of S.texts||[]){if(tx.hidden)continue;const sz=Math.max(1.5,tx.s*k*.75);P.text(String(tx.t).replace(/\n/g,' '),X(tx.x),Y(tx.y)+sz*.35,sz,true,'#111111','center')}
  })}
 function drawSheet(P,W,H){
@@ -1422,6 +1447,7 @@ const H={
  rotreset(){if(!editItems().length)return;snapshot();for(const it of editItems()){it.rot=0;it.rx=0;it.rz=0}commit()},
  lockbtn(){if(isStage()){const s=selStage();snapshot();s.locked=!s.locked;return commit()}const its=selItems();if(!its.length)return;const L=!its.every(i=>i.locked);snapshot();its.forEach(i=>{if(L)i.locked=true;else delete i.locked});commit()},
  delstage(){const s=selStage();if(!s||s.id==='stage'||s.locked)return;snapshot();S.stages=S.stages.filter(x=>x.id!==s.id);S.items=S.items.filter(i=>i.parent!==s.id);sel=[];commit()},
+ callc(){const c=S.cotas.find(x=>x.id===selCota);if(!c)return;snapshot();for(const o of S.cotas){for(const k of['c','lw','s'])if(c[k]!=null)o[k]=c[k];else delete o[k]}commit()},
  cdel(){if(!selCota)return;snapshot();S.cotas=S.cotas.filter(c=>c.id!==selCota);selCota=selTxt=null;commit()},
  delallc(){if(!S.cotas.length)return;snapshot();S.cotas=[];selCota=selTxt=null;commit()},
  allt(){sel=S.items.filter(i=>i.type==='tarima').map(i=>i.id);refresh()},
@@ -1462,6 +1488,9 @@ document.addEventListener('click',e=>{
  else if(ds.vk&&ds.s){const c=carpaDims();snapshot();S.carpa={...c,[ds.vk]:r2(c[ds.vk]+.5*+ds.s)};S.carpa=carpaDims();commit()}
  else if(ds.vis!==undefined){const id=isNaN(+ds.vis)?ds.vis:+ds.vis,o=isStageId(id)?stById(id):get(id);if(!o)return;snapshot();if(o.hidden)delete o.hidden;else o.hidden=true;if(o.hidden)sel=sel.filter(i=>i!==id);commit()}
  else if(ds.lock!==undefined){const id=isNaN(+ds.lock)?ds.lock:+ds.lock,o=isStageId(id)?stById(id):get(id);if(!o)return;snapshot();if(o.locked)delete o.locked;else o.locked=true;commit()}
+ else if(ds.ccolor!==undefined){const c=S.cotas.find(x=>x.id===selCota);if(!c)return;snapshot();if(ds.ccolor)c.c=ds.ccolor;else delete c.c;commit()}
+ else if(ds.clw){const c=S.cotas.find(x=>x.id===selCota);if(!c)return;snapshot();c.lw=+ds.clw;commit()}
+ else if(ds.ck&&ds.s){const c=S.cotas.find(x=>x.id===selCota);if(!c)return;snapshot();c.s=Math.min(3,Math.max(.5,r2((c.s||1)+.1*+ds.s)));commit()}
  else if(ds.tk&&ds.s){const tx=S.texts.find(t=>t.id===selTxt);if(!tx)return;snapshot();tx.s=Math.min(5,Math.max(.1,r2(tx.s+.1*+ds.s)));commit()}
  else if(ds.folder!==undefined){const[key,...r]=ds.folder.split('|'),fn=r.join('|');sel=S.items.filter(i=>i.folder===fn&&folderKey(i)===key).map(i=>i.id);selCota=selTxt=null;selTxt=null;refresh()}
  else if(ds.fvis!==undefined||ds.flock!==undefined){const v=ds.fvis!==undefined?ds.fvis:ds.flock,[key,...r]=v.split('|'),fn=r.join('|'),its=S.items.filter(i=>i.folder===fn&&folderKey(i)===key),k=ds.fvis!==undefined?'hidden':'locked',on=!its.every(i=>i[k]);snapshot();its.forEach(i=>{if(on)i[k]=true;else delete i[k]});if(k==='hidden'&&on)sel=sel.filter(id=>!its.some(i=>i.id===id));commit()}
@@ -1531,6 +1560,8 @@ document.addEventListener('change',e=>{
  else if(t.id==='f-colorpick'){const c=t.value;if(!/^#[0-9a-f]{6}$/i.test(c))return;CFG.custom=[c,...(CFG.custom||[]).filter(x=>x!==c)].slice(0,6);applyCfg();paintColors();applyColor(c)}
  else if(t.id==='f-folder'){const v=t.value.trim().slice(0,30);if(!editItems().length)return;snapshot();for(const it of editItems()){if(v)it.folder=v;else delete it.folder}commit()}
  else if(t.id==='t-text'){const tx=S.texts.find(x=>x.id===selTxt);if(!tx)return;snapshot();tx.t=t.value.slice(0,200)||'Texto';commit()}
+ else if(ds.ck){const c=S.cotas.find(x=>x.id===selCota);const v=parseFloat(String(t.value).replace(',','.'));if(!c||isNaN(v))return fillProps();snapshot();c.s=Math.min(3,Math.max(.5,r2(v)));commit()}
+ else if(t.id==='c-colorpick'){const c=S.cotas.find(x=>x.id===selCota),v=t.value;if(!c||!/^#[0-9a-f]{6}$/i.test(v))return;CFG.custom=[v,...(CFG.custom||[]).filter(x=>x!==v)].slice(0,6);applyCfg();snapshot();c.c=v;commit()}
  else if(ds.tk){const tx=S.texts.find(x=>x.id===selTxt);const v=parseFloat(String(t.value).replace(',','.'));if(!tx||isNaN(v))return fillProps();snapshot();tx.s=Math.min(5,Math.max(.1,r2(v)));commit()}
  else if(t.id==='f-parent'){const to=stById(t.value);if(!to)return;snapshot();for(const it of editItems())if(!TECH.has(it.type))it.parent=to.id;commit()}
  else if(t.id==='f-tc'){snapshot();for(const it of selItems())if(it.type==='pantalla')it.tc=t.value.trim();commit()}
