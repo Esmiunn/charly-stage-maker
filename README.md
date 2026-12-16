@@ -4,9 +4,17 @@ Planificador de escenarios para eventos: tarimas, truss, pantallas LED con testc
 
 ![Logo](app/logo/charly-logo.svg)
 
+## Dónde está cada cosa
+
+- **Este repo**: el código (privado).
+- **[charly-stage-maker-releases](https://github.com/Esmiunn/charly-stage-maker-releases)**: los instaladores (público). De ahí descarga la gente y de ahí buscan actualizaciones las apps instaladas.
+- **[Página de la suite](https://esmiunn.github.io/charly-suite/)**: el link para compartir.
+
+Para publicar, GitHub Actions necesita el secreto `RELEASES_TOKEN` (Settings → Secrets and variables → Actions): un token *fine-grained* con permiso **Contents: Read and write** solo sobre `charly-stage-maker-releases`. Cuando vence, se crea otro y se reemplaza el secreto.
+
 ## Instalar
 
-1. Entrar a la página **Releases** de este repositorio.
+1. Entrar a [la última versión](https://github.com/Esmiunn/charly-stage-maker-releases/releases/latest).
 2. Descargar `Charly-Stage-Maker-Setup-X.Y.Z.exe` y abrirlo.
 3. Si Windows muestra "Windows protegió su PC", tocar **Más información → Ejecutar de todas formas** (pasa porque el programa no está firmado; es una sola vez).
 
@@ -47,4 +55,4 @@ Con los cambios ya guardados en git:
 npm run publicar
 ```
 
-Eso sube el número de versión (1.0.0 → 1.0.1), crea la etiqueta `v1.0.1` y la sube a GitHub. GitHub Actions arma el instalador y lo publica en Releases (tarda unos 5 minutos). A partir de ahí, la app de Charly avisa que hay actualización.
+Eso sube el número de versión (1.0.0 → 1.0.1), crea la etiqueta `v1.0.1` y la sube a GitHub. GitHub Actions arma el instalador y lo publica en el repo de descargas (tarda unos 5 minutos; la de Mac a veces más). A partir de ahí, la app de Charly avisa que hay actualización.

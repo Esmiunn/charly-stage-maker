@@ -52,13 +52,27 @@ jobs:
         with:
           path: out
           merge-multiple: true
-      # Una sola release con todo junto (instaladores + latest.yml / latest-mac.yml que leen las apps).
-      - name: Publicar la release
+      # Una sola release con todo junto (instaladores + latest.yml / latest-mac.yml que leen las apps),
+      # en el repo público de descargas. El código queda en este repo, que es privado.
+      # RELEASES_TOKEN: token de GitHub con permiso "Contents: Read and write" sobre charly-stage-maker-releases.
+      - name: Publicar en el repo de descargas
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "Falta el secreto RELEASES_TOKEN (ver README)"; exit 1; fi
+          ls -la out
+          gh release create "$TAG" out/* --repo Esmiunn/charly-stage-maker-releases \
+            --title "Charly Stage Maker ${TAG#v}" \
+            --notes "Versión ${TAG#v}. Windows: descargar el .exe. Mac: el .dmg (arm64 = Apple M1/M2/M3/M4, x64 = Intel). La app avisa sola cuando hay actualización."
+      # Transición: las apps instaladas hasta la 1.4.0 buscan actualizaciones en este repo.
+      # Se publica acá también hasta que todos tengan una versión que mira al repo de descargas;
+      # después este paso se borra y el repo pasa a privado.
+      - name: Publicar también acá (transición)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ls -la out
           gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" \
             --title "Charly Stage Maker ${TAG#v}" \
-            --notes "Versión ${TAG#v}. Windows: descargar el .exe. Mac: el .dmg (arm64 = Apple M1/M2/M3/M4, x64 = Intel). La app avisa sola cuando hay actualización."
+            --notes "Versión ${TAG#v}. Las descargas nuevas están en https://github.com/Esmiunn/charly-stage-maker-releases"

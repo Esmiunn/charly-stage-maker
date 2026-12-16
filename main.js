@@ -7,7 +7,9 @@ const { execFile, spawn } = require('child_process');
 const { autoUpdater } = require('electron-updater');
 
 const TITLE = 'Charly Stage Maker';
-const RELEASES = 'https://github.com/Esmiunn/charly-stage-maker/releases/latest';
+// Los instaladores se publican en un repo público aparte: el código es privado.
+const DOWNLOADS = 'https://github.com/Esmiunn/charly-stage-maker-releases';
+const RELEASES = `${DOWNLOADS}/releases/latest`;
 let win = null;
 let pageReady = false;
 
@@ -159,7 +161,7 @@ function macFixQuarantine() {
 async function macSelfUpdate(version) {
   const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
   const name = `Charly-Stage-Maker-${version}-mac-${arch}.zip`;
-  const url = `https://github.com/Esmiunn/charly-stage-maker/releases/download/v${version}/${name}`;
+  const url = `${DOWNLOADS}/releases/download/v${version}/${name}`;
   const bundle = appBundle();
   try {
     if (!bundle.endsWith('.app') || outsideApplications(bundle)) throw new Error('la app no está en Aplicaciones');
