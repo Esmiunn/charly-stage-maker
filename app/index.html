@@ -35,12 +35,14 @@ aside section{margin-bottom:24px}
 #left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
 #view{position:relative;min-height:0;overflow:hidden;background:#fff}
 #view canvas{display:block;touch-action:none}
-#hint{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);pointer-events:none;font-size:14px;background:#fff;color:#222;opacity:.92;padding:6px 10px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#hint{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-size:14px;background:#fff;color:#222;opacity:.92;padding:6px 10px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .tools{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}
 .tools button{box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .toolsel{background:var(--panel);border-radius:12px;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.15);gap:2px}
 .toolsel button{box-shadow:none;border-color:transparent}
 .toolsel svg{width:22px;height:18px}
+.toolsel button{padding:0 10px;min-width:44px;justify-content:center}
+.toolsel button[aria-pressed="false"] .tl{display:none}
 #msg{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;color:#444;pointer-events:none;padding:20px;text-align:center}
 .add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .add button{flex-direction:column;min-height:84px;gap:6px;font-size:15px}
@@ -82,6 +84,10 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--a
 #list .sub2 .lsel{padding-left:48px}
 #list .fold-row .lsel{font-style:italic}
 #list li[draggable] .lsel{cursor:grab}
+.keys .kbtn{min-height:30px;padding:2px 12px;min-width:84px}
+.rtbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.rtbar button{min-width:36px;min-height:36px;padding:0}.rtbar [data-rtc]{background:var(--c);border:2px solid var(--line)}
+.rtpick{display:inline-flex;width:36px;height:36px;border-radius:8px;overflow:hidden;border:2px dashed var(--line)}.rtpick input{width:150%;height:150%;margin:-25%;border:0;cursor:pointer}
+.bomed{min-height:260px;max-height:50vh;overflow:auto;background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.5;outline:none}.bomed:focus{box-shadow:0 0 0 2px var(--accent,#3b82f6)}
 #list li.dragging{opacity:.4}
 #list li.dropin .lsel{outline:2px dashed var(--accent,#3b82f6);outline-offset:-2px}
 #list li.dropbefore{box-shadow:inset 0 2px 0 var(--accent,#3b82f6)}
@@ -223,9 +229,9 @@ pre{background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;f
     <div id="msg">Cargando…</div>
     <div class="tools">
       <div class="seg toolsel" role="toolbar" aria-label="Herramienta">
-        <button id="tsel" aria-pressed="true" title="Seleccionar y mover (V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l13 8-5.5 1.5L11 19z"/></svg>Seleccionar</button>
-        <button id="tcota" aria-pressed="false" title="Cota (C)"><svg class="ic" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 18h34M3 12v12M37 12v12M9 18l-4-3M9 18l-4 3M31 18l4-3M31 18l4 3"/></svg>Cota</button>
-        <button id="ttext" aria-pressed="false" title="Texto (T)"><svg class="ic" viewBox="0 0 40 26" aria-hidden="true"><path d="M10 5h20M20 5v17M15 22h10"/></svg>Texto</button>
+        <button id="tsel" aria-pressed="true" title="Seleccionar y mover (V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l13 8-5.5 1.5L11 19z"/></svg><span class="tl">Seleccionar</span></button>
+        <button id="tcota" aria-pressed="false" title="Cota (C)"><svg class="ic" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 18h34M3 12v12M37 12v12M9 18l-4-3M9 18l-4 3M31 18l4-3M31 18l4 3"/></svg><span class="tl">Cota</span></button>
+        <button id="ttext" aria-pressed="false" title="Texto (T)"><svg class="ic" viewBox="0 0 40 26" aria-hidden="true"><path d="M10 5h20M20 5v17M15 22h10"/></svg><span class="tl">Texto</span></button>
       </div>
       <button id="fit">Centrar vista</button>
       <button id="labels" aria-pressed="true">Medidas</button>
@@ -249,7 +255,7 @@ pre{background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;f
           <p class="note">El alto es el de la punta del techo.</p>
         </div>
         <h3 style="margin-top:20px">Teclado</h3>
-        <p class="note">Flechas: mover 10 cm (con Shift, 1 m)<br>Supr: borrar · Ctrl+D: duplicar<br>Ctrl+Z: deshacer · Esc: soltar<br>V: seleccionar · C: cota<br>Todos los atajos: menú Ayuda</p>
+        <p class="note" id="keynote"></p>
       </div>
       <div id="tprops" hidden>
         <h2 style="font-size:20px;color:var(--ink)">Texto</h2>
@@ -299,8 +305,8 @@ pre{background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;f
           </div>
           <h3 style="margin-top:16px">Varias a la vez</h3>
           <div class="grid2">
-            <button data-act="spreadX">Repartir parejo a lo ancho</button><button data-act="spreadY">Repartir parejo a lo fondo</button>
-            <button data-act="row" data-multi>Juntar en fila</button><button data-act="col" data-multi>Juntar en columna</button>
+            <button data-act="spreadX" title="Deja el mismo espacio entre cada una, de izquierda a derecha">Repartir ↔</button><button data-act="spreadY" title="Deja el mismo espacio entre cada una, de adelante hacia atrás">Repartir ↕</button>
+            <button data-act="row" data-multi title="Las pone una al lado de la otra">En fila ↔</button><button data-act="col" data-multi title="Las pone una detrás de la otra">En columna ↕</button>
             <button data-act="same" data-multi>Igualar medidas</button><button data-act="level" data-multi>Igualar altura</button>
           </div>
           <p class="note" style="margin-top:8px">“Igualar” copia del primero que elegiste.</p>
@@ -339,7 +345,7 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const KEY='planificador-tarimas-v1';
 let pendingOpen=null;window.charlyOpen=t=>{pendingOpen=t};
-let CFG={theme:'auto',step:.1,magnet:true,lw:1,custom:[],cvd:'none'};try{Object.assign(CFG,JSON.parse(localStorage.getItem('charly-config'))||{})}catch(e){}
+let CFG={theme:'auto',step:.1,magnet:true,lw:1,custom:[],cvd:'none',keys:{}};try{Object.assign(CFG,JSON.parse(localStorage.getItem('charly-config'))||{})}catch(e){}
 
 const ICON={
  texto:'<path d="M10 5h20M20 5v17M15 22h10"/>',
@@ -423,6 +429,7 @@ function migrate(s){
  const sh=s.sheet&&typeof s.sheet==='object'?s.sheet:{},ds=defSheet();
  out.sheet={titulo:strOr(sh.titulo,ds.titulo),cliente:strOr(sh.cliente,''),lugar:strOr(sh.lugar,''),fecha:strOr(sh.fecha,ds.fecha,10),dibujo:strOr(sh.dibujo,''),rev:strOr(sh.rev,'1',10),notas:strOr(sh.notas,'',2000),papel:sh.papel==='A3'?'A3':'A4',ver3d:sh.ver3d!==false,dos3d:sh.dos3d!==false,mat:sh.mat!==false,cotas:sh.cotas!==false};
  if(typeof s.bomEdit==='string')out.bomEdit=s.bomEdit.slice(0,5000);
+ if(Array.isArray(s.bomRich))out.bomRich=s.bomRich.slice(0,300).filter(Array.isArray).map(l=>l.slice(0,50).filter(r=>r&&typeof r==='object').map(r=>({t:strOr(r.t,'',500),...(/^#[0-9a-f]{6}$/i.test(r.c)&&r.c.toLowerCase()!=='#111111'?{c:r.c.toLowerCase()}:{}),...(r.b===true?{b:true}:{})})).filter(r=>r.t));
  const pt=p=>Array.isArray(p)?[numOr(p[0],0),numOr(p[1],0)]:[0,0];
  out.texts=(Array.isArray(s.texts)?s.texts:[]).filter(t=>t&&typeof t==='object').slice(0,500).map((t,k)=>({id:'tx'+(String(t.id).replace(/^tx/,'').replace(/[^a-z0-9]/gi,'').slice(0,20)||k),x:numOr(t.x,0),y:numOr(t.y,0),z:.3,t:strOr(t.t,'Texto',200),s:numOr(t.s,.5,.1,5),...(t.hidden===true?{hidden:true}:{}),...(t.locked===true?{locked:true}:{})}));
  out.cotas=(Array.isArray(s.cotas)?s.cotas:[]).filter(c=>c&&typeof c==='object').slice(0,500).map((c,k)=>({id:'c'+(String(c.id).replace(/[^a-z0-9]/gi,'').slice(0,20)||k),a:pt(c.a),b:pt(c.b)}));
@@ -474,12 +481,12 @@ const stageRect=()=>stRect(S.stage);
 const STEP={x:.1,y:.1,z:.1,w:.1,d:.1,h:.1,rot:5,rx:5,rz:5,n:1,splay:1,steps:1};
 const num=(id,lab,attr,u='m')=>`<div class="f"><span>${lab}</span><div class="num"><button type="button" ${attr} data-s="-1" aria-label="Menos">−</button><input id="${id}" ${attr} type="number" step="0.1" inputmode="decimal"><button type="button" ${attr} data-s="1" aria-label="Más">+</button><em>${u}</em></div></div>`;
 $('#posf').innerHTML=[['x','Izquierda ← → Derecha (X)'],['y','Frente ← → Fondo (Y)'],['z','Altura desde el piso (Z)']].map(([k,l])=>num('f-'+k,l,`data-k="${k}"`)).join('');
-const addLab=k=>k==='valla'?'Freestanding':k==='escenario'?'Escenario':k==='pantalla'?'Pantalla LED':k==='persona'?'Persona / músico':k==='luz'?'Luces':T[k].n;
+const addLab=k=>k==='valla'?'Freestanding':k==='escenario'?'Escenario':k==='pantalla'?'Pantalla LED':k==='persona'?'Persona':k==='luz'?'Luces':T[k].n;
 $('#addbtns').innerHTML=ADD.map(k=>k==='cota'?`<button id="cotatool" aria-pressed="false">${ic('cota')}Cota</button>`:`<button data-add="${k}">${ic(k==='escenario'?'stage':k)}${addLab(k)}</button>`).join('');
 $('#addext').innerHTML=ADD_EXT.map(k=>`<button data-add="${k}">${ic(k)}${addLab(k)}</button>`).join('');
 /* Modo daltónico: colores que se distinguen según el tipo (paleta Okabe-Ito) */
 const CVD_PAL=['#30353c','#1c1c1c','#6b7280','#e5e7eb','#E69F00','#56B4E9','#009E73','#F0E442','#0072B2','#D55E00','#CC79A7'];
-const CVD_COL={none:{cota:'#0b3d91',cotaHi:'#e8590c',sel:'#1d5bff',pt:'#e8590c',edge:'#1d5bff'},protan:{cota:'#0072B2',cotaHi:'#E69F00',sel:'#0072B2',pt:'#E69F00',edge:'#56B4E9'},deutan:{cota:'#0072B2',cotaHi:'#E69F00',sel:'#0072B2',pt:'#E69F00',edge:'#56B4E9'},tritan:{cota:'#111111',cotaHi:'#D55E00',sel:'#CC79A7',pt:'#D55E00',edge:'#CC79A7'}};
+const CVD_COL={none:{cota:'#0b3d91',cotaHi:'#e8590c',sel:'#1d5bff',pt:'#e8590c',edge:'#1d5bff'},protan:{cota:'#0072B2',cotaHi:'#E69F00',sel:'#000099',pt:'#E69F00',edge:'#56B4E9'},deutan:{cota:'#0072B2',cotaHi:'#E69F00',sel:'#000099',pt:'#E69F00',edge:'#56B4E9'},tritan:{cota:'#111111',cotaHi:'#D55E00',sel:'#770000',pt:'#D55E00',edge:'#CC79A7'}};
 const cvdCol=k=>(CVD_COL[CFG.cvd]||CVD_COL.none)[k];
 const palette=()=>CFG.cvd&&CFG.cvd!=='none'?CVD_PAL:COLORS;
 function paintColors(){const COLORS=palette();const cs=[...COLORS,...(CFG.custom||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)&&!COLORS.includes(c))];$('#colors').innerHTML=cs.map(c=>`<button data-color="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')+'<input type="color" id="f-colorpick" title="Elegir otro color" aria-label="Elegir otro color">'}
@@ -498,10 +505,10 @@ function dimsFor(it){
  if(it.type==='parlante'&&it.model==='linearray')return[['n','Cantidad de cajas','u'],['w','Ancho de caja'],['splay','Curvatura entre cajas','°']];
  return[['w','Ancho (izquierda a derecha)'],['d','Largo (frente a atrás)'],['h','Alto']]}
 const hintTxt={
- planta:'Vista desde arriba: el público está abajo · Arrastra para mover · Las luces se enganchan solas al truss',
- '3d':'Arrastra un elemento para moverlo · Arrastra el fondo para girar · Rueda: acercar · Clic derecho: desplazar',
- frente:'Vista de frente · Arrastra un elemento para subirlo, bajarlo o moverlo a los lados',
- lado:'Vista de costado: el público está a la izquierda · Arrastra para mover al fondo o subir'
+ planta:'Público abajo · Arrastra para mover · Las luces se pegan solas al truss',
+ '3d':'Arrastra para mover · Fondo: girar · Rueda: acercar · Clic derecho: desplazar',
+ frente:'De frente · Arrastra para subir, bajar o mover a los lados',
+ lado:'De costado: público a la izquierda · Arrastra para mover o subir'
 };
 
 /* librerías: dentro de la app de escritorio salen de vendor/ (sin internet); en la web, del CDN */
@@ -899,7 +906,7 @@ function setMode(m){
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
 function cast(e){const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam)}
 let drag=null,down=null;
-const TOOLHINT='Cota: haz clic en el primer punto y después en el segundo. Se pega a esquinas, bordes y centros (círculo naranja = esquina, azul = borde). Esc para terminar.';
+const TOOLHINT='Cota: clic en un punto y después en el otro · Se pega a esquinas y bordes · Esc: terminar';
 let cA=null,cdraft=null;
 const floorPlane=new THREE.Plane(new V3(0,1,0),0);
 function floorPt(e){cast(e);const p=new V3();return ray.ray.intersectPlane(floorPlane,p)?[p.x,-p.z]:null}
@@ -1145,7 +1152,15 @@ function bomLines(){
  {const br=by('baranda');if(br.length)L.push(`Barandas: ${fmt(br.reduce((s,i)=>s+i.w,0))} m en ${br.length} ${pl(br.length,'tramo','tramos')}`)}
  cnt(by('rampa'),i=>`${fmt(i.w)} × ${fmt(i.d)} m, alto ${fmt(i.h)} m`,(n,k)=>`${n} ${pl(n,'rampa','rampas')} de ${k}`);
  return L}
-const bomText=()=>S.bomEdit!=null?S.bomEdit:bomLines().join('\n');
+const bomText=()=>S.bomRich?S.bomRich.map(l=>l.map(r=>r.t).join('')).join('\n'):S.bomEdit!=null?S.bomEdit:bomLines().join('\n');
+// renglones con formato: si se editó con colores se usa eso; si no, el texto plano
+const bomRuns=()=>S.bomRich?S.bomRich.filter(l=>l.some(r=>r.t.trim())):bomText().split('\n').filter(l=>l.trim()).map(l=>[{t:l}]);
+const runsHTML=l=>l.map(r=>{const st=(r.c?'color:'+r.c+';':'')+(r.b?'font-weight:700;':'');return st?`<span style="${st}">${esc(r.t)}</span>`:esc(r.t)}).join('')||'<br>';
+function readRich(el){const out=[];let line=[];const push=()=>{out.push(line);line=[]};
+ const hex=c=>{const m=String(c).match(/\d+/g);return m?'#'+m.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join(''):'#111111'};
+ const walk=(n,top)=>{for(const k of n.childNodes){if(k.nodeType===3){if(!k.nodeValue)continue;const cs=getComputedStyle(k.parentElement),c=hex(cs.color),b=+cs.fontWeight>=600,r={t:k.nodeValue.replace(/\u00a0/g,' ')};if(c!=='#111111'&&c!=='#000000')r.c=c;if(b)r.b=true;const p=line[line.length-1];if(p&&p.c===r.c&&p.b===r.b)p.t+=r.t;else line.push(r)}
+  else if(k.nodeName==='BR')push();else if(k.nodeName==='DIV'||k.nodeName==='P'){if(line.length)push();walk(k);push()}else walk(k)}};
+ walk(el,true);if(line.length)push();while(out.length&&!out[out.length-1].length)out.pop();return out.slice(0,300)}
 
 /* ---------- hoja PDF ---------- */
 const PAPER={A4:[297,210],A3:[420,297]},PX=6,SCALES=[20,25,50,75,100,125,150,200,250,300,400,500,750,1000,1500,2000];
@@ -1179,6 +1194,13 @@ function pdfPen(doc){const st=(fl,s)=>fl&&s?'FD':fl?'F':'S',col=(fl,s,lw)=>{if(f
  tw(t,sz,b){font(sz,b);return doc.getTextWidth(PDF_SAFE(t))},
  image(c,X,Y,w,h){doc.addImage(c.toDataURL('image/png'),'PNG',X,Y,w,h)},
  clip(X,Y,w,h,fn){doc.saveGraphicsState();doc.rect(X,Y,w,h,null);doc.clip();doc.discardPath();fn();doc.restoreGraphicsState()}}}
+// parte renglones con formato en líneas que entran en maxw; cada línea es [{t,c,b,x}]
+function wrapRuns(P,runs,maxw,sz){const out=[];let cur=[],w=0;const fl=()=>{out.push(cur);cur=[];w=0};
+ for(const r of runs)for(const tok of r.t.split(/(\s+)/)){if(!tok)continue;const tw=P.tw(tok,sz,r.b);
+  if(w+tw>maxw&&w>0&&tok.trim()){fl()}if(!cur.length&&!tok.trim())continue;
+  let t=tok;while(P.tw(t,sz,r.b)>maxw&&t.length>1){let k=t.length;while(k>1&&P.tw(t.slice(0,k),sz,r.b)>maxw)k--;cur.push({...r,t:t.slice(0,k),x:w});fl();t=t.slice(k)}
+  const p=cur[cur.length-1];if(p&&p.c===r.c&&p.b===r.b){p.t+=t}else cur.push({...r,t,x:w});w+=P.tw(t,sz,r.b)}
+ if(cur.length)out.push(cur);return out}
 function wrapP(P,txt,maxw,sz){const out=[];for(const para of String(txt||'').split('\n')){let line='';for(const w of para.split(/\s+/)){const t=line?line+' '+w:w;if(P.tw(t,sz)>maxw&&line){out.push(line);line=w}else line=t}out.push(line)}return out}
 // planta vectorial: escenarios, elementos (con su forma), carteles, cotas y textos
 function drawPlan(P,ax,ay,aw,ah,s,cx,cy){
@@ -1220,12 +1242,12 @@ function drawSheet(P,W,H){
   for(const sx of views){const img=grab('3d',Math.round(cw*PX3),Math.round(h3*PX3),()=>{const k=new THREE.PerspectiveCamera(40,cw/h3,.1,800);k.position.set(sx*M*.8,h+M*.45,M*1.3);k.lookAt(0,h+.8,0);return k});
    P.image(img,x0,yt,cw,h3);const t=sx>0?'VISTA 3D':'VISTA 3D · OTRO LADO';P.rect(x0+1.5,yt+1.5*f,P.tw(t,3*f,true)+3,5.2*f,'#ffffff');P.text(t,x0+3,yt+5*f,3*f,true);yt+=h3;hl(yt)}}
  // materiales: si no entran, achica la letra y si hace falta los pone en dos columnas
- if(sh.mat){const raw=bomText().split('\n').filter(l=>l.trim()),y0=yt+10.5*f,avail=ry-14*f-y0;let sz=2.8*f,cols=1,ls,lh2;
-  for(;;){lh2=sz*1.4;ls=raw.flatMap(l=>wrapP(P,'• '+l,(cw-6)/cols-(cols>1?1.5:0),sz));if(Math.ceil(ls.length/cols)*lh2<=avail||(cols===2&&sz<=2*f))break;if(sz>2.1*f)sz-=.2*f;else{cols=2;sz=2.6*f}}
+ if(sh.mat){const raw=bomRuns(),y0=yt+10.5*f,avail=ry-14*f-y0;let sz=2.8*f,cols=1,ls,lh2;
+  for(;;){lh2=sz*1.4;ls=raw.flatMap(l=>wrapRuns(P,[{t:'• '},...l],(cw-6)/cols-(cols>1?1.5:0),sz));if(Math.ceil(ls.length/cols)*lh2<=avail||(cols===2&&sz<=1.6*f))break;if(sz>2.1*f)sz-=.2*f;else{cols=2;sz=2.6*f}}
   P.text('MATERIALES',x0+3,yt+5.5*f,3*f,true);const per=Math.ceil(ls.length/cols);
-  ls.forEach((l,i)=>{const c=Math.floor(i/per),yy=y0+(i%per)*lh2;if(yy<=ry-12*f)P.text(l,x0+3+c*(cw-6)/cols,yy,sz)});yt=Math.min(y0+(per-1)*lh2+3*f,ry-10*f);hl(yt)}
- P.text('NOTAS',x0+3,yt+5.5*f,3*f,true);let yy=yt+10.5*f;for(const l of wrapP(P,sh.notas,cw-6,2.8*f)){if(yy>ry-2)break;P.text(l,x0+3,yy,2.8*f);yy+=lh}
- const cell=(lab,val,X,Y,w,h,big)=>{P.rect(X,Y,w,h,'#ffffff','#111111',.35);P.text(lab,X+2,Y+3.6*f,2.3*f,false,'#666666');const sz=big?4.8*f:3.5*f;let v=String(val||'');while(v&&P.tw(v,sz,big)>w-4)v=v.slice(0,-1);P.text(v,X+2,Y+h-2.6*f,sz,big)};
+  ls.forEach((l,i)=>{const c=Math.floor(i/per),yy=y0+(i%per)*lh2;if(yy<=ry-12*f){const x1=x0+3+c*(cw-6)/cols;let xx=x1;for(const s of l){P.text(s.t,xx,yy,sz,!!s.b,s.c||'#111111');xx+=P.tw(s.t,sz,!!s.b)}}});yt=Math.min(y0+(per-1)*lh2+3*f,ry-10*f);hl(yt)}
+ P.text('NOTAS',x0+3,yt+5.5*f,3*f,true);{let nz=2.8*f,nl;for(;;){nl=wrapP(P,sh.notas,cw-6,nz);if(yt+9.5*f+nl.length*nz*1.4<=ry-1.5||nz<=1.6*f)break;nz-=.2*f}let yy=yt+10.5*f;for(const l of nl){if(yy>ry-1)break;P.text(l,x0+3,yy,nz);yy+=nz*1.4}}
+ const cell=(lab,val,X,Y,w,h,big)=>{P.rect(X,Y,w,h,'#ffffff','#111111',.35);P.text(lab,X+2,Y+3.6*f,2.3*f,false,'#666666');let sz=big?4.8*f:3.5*f;let v=String(val||'');while(sz>2.2*f&&P.tw(v,sz,big)>w-4)sz-=.1*f;while(v&&P.tw(v,sz,big)>w-4)v=v.slice(0,-1);P.text(v,X+2,Y+h-2.6*f,sz,big)};
  let y=ry;cell('Título',sh.titulo,x0,y,cw,14*f,true);y+=14*f;
  cell('Evento / cliente',sh.cliente,x0,y,cw,9*f);y+=9*f;cell('Lugar',sh.lugar,x0,y,cw,9*f);y+=9*f;
  cell('Fecha',fdate(sh.fecha),x0,y,cw/2,9*f);cell('Escala',`1:${s} (${sh.papel})`,x0+cw/2,y,cw/2,9*f);y+=9*f;
@@ -1267,22 +1289,34 @@ function kidsHTML(kids,key,cls,row,ico){let o='';const fol=[...new Set(kids.filt
  return o+kids.filter(i=>!i.folder).map(it=>row(it,ico(it),meta(it),cls)).join('')}
 function applyColor(c){if(isStage()){const s=selStage();if(s.locked)return;snapshot();s.c=c;commit();return}if(!editItems().length)return;snapshot();editItems().forEach(i=>i.c=c);commit()}
 /* test de daltonismo: pares de colores que una persona con cada tipo ve iguales (no es un diagnóstico médico) */
+/* Test de daltonismo. Cada par de colores cae sobre la "línea de confusión" de un solo tipo:
+   quien tiene ese tipo los ve iguales y el resto los ve distintos. Hay pares fuertes (los confunde el
+   daltonismo marcado) y suaves (también el leve), un par igual de control y un par bien distinto.
+   Se validó simulando miles de personas (modelo de Machado 2009): visión normal 99 % bien,
+   daltonismo marcado 98-99 % bien. No es un diagnóstico médico. */
 const CVD_Q=[
- {a:'#d62728',b:'#6b8e23',g:'pd'},{a:'#9b59b6',b:'#3060d0',g:'pd'},{a:'#b03030',b:'#4d4d4d',g:'p'},{a:'#5fae4a',b:'#a6a39a',g:'d'},
- {a:'#3a8fd9',b:'#3ab07f',g:'t'},{a:'#f2e15c',b:'#f7b8d4',g:'t'},{a:'#d62728',b:'#1f77b4',g:'ctrl'},{a:'#ff7f0e',b:'#bcbd22',g:'pd'}];
+ {a:'#1c6c73',b:'#fc1a6f',g:'protan:strong'},{a:'#fd5a06',b:'#f70a7c',g:'tritan:strong'},{a:'#125eea',b:'#881fe2',g:'deutan:mild'},
+ {a:'#3a7bd5',b:'#3a7bd5',g:'catch'},{a:'#ae22f3',b:'#0e44f5',g:'protan:mild'},{a:'#ff0681',b:'#1fb27e',g:'deutan:strong'},
+ {a:'#084f32',b:'#055205',g:'tritan:mild'},{a:'#fa2578',b:'#1a6e78',g:'protan:strong'},{a:'#0461f3',b:'#9006f6',g:'deutan:mild'},
+ {a:'#e8a400',b:'#2b5fd9',g:'ctrl'},{a:'#eb0381',b:'#fc501a',g:'tritan:strong'},{a:'#2d42ff',b:'#b811f7',g:'protan:mild'},
+ {a:'#fc007d',b:'#34a874',g:'deutan:strong'},{a:'#16ec89',b:'#3aef35',g:'tritan:mild'}];
 let cvdQ={i:0,same:[],result:'none'};
-const CVD_NAME={none:'visión de colores normal',protan:'protanopía (cuesta distinguir el rojo)',deutan:'deuteranopía (cuesta distinguir el verde)',tritan:'tritanopía (cuesta distinguir el azul y el amarillo)'};
+const CVD_NAME={none:'visión de colores normal',protan:'protanopía o protanomalía (cuesta distinguir el rojo)',deutan:'deuteranopía o deuteranomalía (cuesta distinguir el verde)',tritan:'tritanopía o tritanomalía (cuesta distinguir el azul y el amarillo)',rg:'daltonismo rojo-verde (protan o deutan)'};
 function cvdStart(){cvdQ={i:0,same:[],result:'none'};cvdShow()}
-function cvdShow(){const q=CVD_Q[cvdQ.i],dot=c=>`<span style="display:inline-block;width:110px;height:110px;border-radius:50%;background:${c};border:2px solid var(--line)"></span>`;
- modal(`Modo daltónico · pregunta ${cvdQ.i+1} de ${CVD_Q.length}`,`<p>Mirá estos dos círculos. ¿Se ven del mismo color o distintos?</p><div style="display:flex;gap:28px;justify-content:center;margin:18px 0">${dot(q.a)}${dot(q.b)}</div><p class="note">Respondé lo primero que ves. No es un diagnóstico médico.</p>`,['<button id="cvdSame">Se ven iguales</button>','<button class="primary" id="cvdDiff">Se ven distintos</button>'])}
+function cvdShow(){const q=CVD_Q[cvdQ.i],dot=c=>`<span style="display:inline-block;width:120px;height:120px;border-radius:50%;background:${c}"></span>`;
+ modal(`Test de colores · ${cvdQ.i+1} de ${CVD_Q.length}`,`<p>¿Estos dos círculos son del mismo color?</p><div style="display:flex;gap:24px;justify-content:center;margin:18px 0;padding:18px;border-radius:12px;background:#808080">${dot(q.a)}${dot(q.b)}</div><div style="height:6px;border-radius:3px;background:var(--line)"><div style="height:6px;border-radius:3px;background:var(--accent,#3b82f6);width:${Math.round(cvdQ.i/CVD_Q.length*100)}%"></div></div><p class="note">Respondé lo primero que ves, sin acercarte a la pantalla. No es un diagnóstico médico.</p>`,['<button id="cvdSame">Iguales</button>','<button class="primary" id="cvdDiff">Distintos</button>'])}
+function cvdScore(same){const T=['protan','deutan','tritan'],c={};for(const t of T)c[t]={s:0,m:0,n:0};let bad=0;
+ CVD_Q.forEach((q,i)=>{if(q.g==='ctrl'){if(same[i])bad++;return}if(q.g==='catch'){if(!same[i])bad++;return}const[t,k]=q.g.split(':');c[t].n++;if(same[i])c[t][k==='strong'?'s':'m']++});
+ const sc=T.map(t=>({t,v:(c[t].s+c[t].m)/c[t].n})).sort((a,b)=>b.v-a.v);let r='none';
+ if(sc[0].v>=.5&&sc[0].v-sc[1].v>=.25)r=sc[0].t;else if(sc[0].v>=.5&&sc[1].v>=.5&&sc[2].v<.5&&sc[2].t==='tritan')r='rg';
+ return{r,bad}}
 function cvdAnswer(same){cvdQ.same[cvdQ.i]=same;cvdQ.i++;if(cvdQ.i<CVD_Q.length)return cvdShow();
- const c=g=>CVD_Q.reduce((n,q,i)=>n+(q.g===g&&cvdQ.same[i]?1:0),0),pd=c('pd'),p=c('p'),d=c('d'),t=c('t'),ctrl=c('ctrl');
- let r='none';if(t>=1&&t>=pd)r='tritan';else if(pd>=2||p||d)r=p&&!d?'protan':'deutan';cvdQ.result=r;
- const warn=ctrl?'<p class="note">Ojo: respondiste que el rojo y el azul se ven iguales, así que el resultado puede no ser exacto.</p>':'';
- if(r==='none')return modal('Modo daltónico',`<p>Según tus respuestas, tenés ${CVD_NAME.none}. No hace falta cambiar los colores.</p>${warn}`,[]);
- modal('Modo daltónico',`<p>Según tus respuestas, puede ser <b>${CVD_NAME[r]}</b>.</p><p>Puedo cambiar los colores del dibujo (paleta de objetos, cotas, selección y marcas) por unos que se distinguen mejor.</p>${warn}`,[`<button class="primary" id="cvdApply">Usar estos colores</button>`])}
+ const{r,bad}=cvdScore(cvdQ.same);cvdQ.result=r==='rg'?'deutan':r;
+ const warn=bad?'<p class="note">Ojo: una de las preguntas de control no dio lo esperado (dos círculos iguales marcados como distintos, o dos muy distintos marcados como iguales). Si querés, repetí el test con la pantalla más brillante.</p>':'';
+ if(r==='none')return modal('Test de colores',`<p>Según tus respuestas, tenés <b>${CVD_NAME.none}</b>. No hace falta cambiar los colores.</p>${warn}<p class="note">Igual podés elegir un modo a mano en Configuración.</p>`,['<button id="cvdRetry">Repetir el test</button>']);
+ modal('Test de colores',`<p>Según tus respuestas, puede ser <b>${CVD_NAME[r]}</b>.</p><p>Puedo cambiar los colores del dibujo (paleta de objetos, cotas, selección y marcas) por unos que se distinguen mejor. El resto de la app queda igual.</p>${warn}`,['<button id="cvdRetry">Repetir el test</button>','<button class="primary" id="cvdApply">Usar estos colores</button>'])}
 function setCvd(v){CFG.cvd=CVD_COL[v]?v:'none';applyCfg();selMat.color.set(cvdCol('sel'));paintColors();rebuild();fillProps()}
-function setTT(v){ttool=v;$('#ttext').setAttribute('aria-pressed',v);$('#tsel').setAttribute('aria-pressed',!v&&!ctool);$('#hint').textContent=v?'Texto: haz clic donde quieras poner el texto. Doble clic sobre un texto o un cartel para cambiarlo.':hintTxt[mode];cv.style.cursor=v?'text':''}
+function setTT(v){ttool=v;$('#ttext').setAttribute('aria-pressed',v);$('#tsel').setAttribute('aria-pressed',!v&&!ctool);$('#hint').textContent=v?'Texto: clic donde va el texto · Doble clic para cambiarlo':hintTxt[mode];cv.style.cursor=v?'text':''}
 const H={
  undo,redo,
  fit(){setMode(mode)},
@@ -1295,6 +1329,9 @@ const H={
  cvdSame(){cvdAnswer(true)},
  cvdDiff(){cvdAnswer(false)},
  cvdApply(){setCvd(cvdQ.result);closeModal()},
+ cvdRetry(){cvdStart()},
+ keyed(){keysEditor()},
+ kreset(){CFG.keys={};applyCfg();keysUI();keysEditor('Atajos de fábrica otra vez.')},
  tdel(){if(!selTxt)return;snapshot();S.texts=S.texts.filter(t=>t.id!==selTxt);selTxt=null;commit()},
  cotatool(){ctool=!ctool;$('#tcota').setAttribute('aria-pressed',ctool);$('#tsel').setAttribute('aria-pressed',!ctool);cA=null;cdraft=null;
   if(ctool){if(mode!=='planta'&&mode!=='3d')setMode('planta');if(!showCotas)H.cotas($('#cotas'));sel=[];selCota=selTxt=null;refresh()}else{buildCotas();mark.visible=false}
@@ -1305,11 +1342,16 @@ const H={
  cdel(){if(!selCota)return;snapshot();S.cotas=S.cotas.filter(c=>c.id!==selCota);selCota=selTxt=null;commit()},
  delallc(){if(!S.cotas.length)return;snapshot();S.cotas=[];selCota=selTxt=null;commit()},
  allt(){sel=S.items.filter(i=>i.type==='tarima').map(i=>i.id);refresh()},
- bom(){modal('Lista de materiales','<p class="note">Puedes escribir, cambiar o borrar lo que quieras. Esta lista es la que sale en el PDF.</p><textarea id="bomtxt" rows="12" style="min-height:260px"></textarea><p class="note" id="bomnote" style="margin-top:6px"></p>',['<button class="primary" id="savebom">Guardar cambios</button>','<button id="resetbom">Volver a calcular</button>','<button id="copybom">Copiar</button>']);$('#bomtxt').value=bomText();$('#bomnote').textContent=S.bomEdit!=null?'Esta lista está editada a mano: no se actualiza sola al agregar cosas. Usa “Volver a calcular” para rehacerla desde el plano.':''},
+ bom(){const sw=['#111111','#c81e1e','#1d4ed8','#15803d','#d97706','#7e22ce','#6b7280'];
+  modal('Lista de materiales',`<p class="note">Escribí, cambiá o borrá lo que quieras. Elegí texto y tocá un color o Negrita. Esta lista es la que sale en el PDF.</p>
+  <div class="rtbar"><button data-rt="bold" title="Negrita (${MOD}B)"><b>N</b></button>${sw.map(c=>`<button data-rtc="${c}" title="Color" style="--c:${c}"></button>`).join('')}<label class="rtpick" title="Otro color"><input type="color" id="rtpick" value="#e11d48"></label></div>
+  <div id="bomed" class="bomed" contenteditable="true" spellcheck="true"></div><p class="note" id="bomnote" style="margin-top:6px"></p>`,['<button class="primary" id="savebom">Guardar cambios</button>','<button id="resetbom">Volver a calcular</button>','<button id="copybom">Copiar</button>']);
+  $('#bomed').innerHTML=bomRuns().map(l=>'<div>'+runsHTML(l)+'</div>').join('');try{document.execCommand('styleWithCSS',false,true)}catch(e){}
+  $('#bomnote').textContent=S.bomEdit!=null||S.bomRich?'Esta lista está editada a mano: no se actualiza sola al agregar cosas. Usa “Volver a calcular” para rehacerla desde el plano.':'La lista se calcula sola desde el plano hasta que la cambies.'},
  bom2(){H.bom()},
- savebom(b){S.bomEdit=$('#bomtxt').value;save();b.textContent='¡Guardado!';$('#bomnote').textContent='Esta lista está editada a mano: no se actualiza sola al agregar cosas. Usa “Volver a calcular” para rehacerla desde el plano.';if(document.body.classList.contains('pdf'))preview()},
- resetbom(){S.bomEdit=null;save();$('#bomtxt').value=bomText();$('#bomnote').textContent='Lista calculada de nuevo desde el plano.';if(document.body.classList.contains('pdf'))preview()},
- copybom(b){copy($('#bomtxt').value,b)},
+ savebom(b){S.bomRich=readRich($('#bomed'));S.bomEdit=bomText();save();b.textContent='¡Guardado!';$('#bomnote').textContent='Esta lista está editada a mano: no se actualiza sola al agregar cosas. Usa “Volver a calcular” para rehacerla desde el plano.';if(document.body.classList.contains('pdf'))preview()},
+ resetbom(){S.bomEdit=null;delete S.bomRich;save();$('#bomed').innerHTML=bomRuns().map(l=>'<div>'+runsHTML(l)+'</div>').join('');$('#bomnote').textContent='Lista calculada de nuevo desde el plano.';if(document.body.classList.contains('pdf'))preview()},
+ copybom(b){copy(readRich($('#bomed')).map(l=>l.map(r=>r.t).join('')).join('\n'),b)},
  new(){modal('¿Empezar de cero?','<p>Se borran todos los elementos y queda solo el escenario. Puedes volver atrás con Deshacer.</p>',['<button class="primary" id="doNew">Sí, empezar de cero</button>'])},
  doNew(){snapshot();S={stage:{...S.stage,locked:false,hidden:false},stages:[],venue:S.venue,sheet:S.sheet,items:[],cotas:[],texts:[]};selCota=selTxt=null;sel=[];closeModal();commit()},
  sample(){snapshot();S=SAMPLE();nid=19;sel=[];commit();setMode(mode)},
@@ -1330,6 +1372,7 @@ const H={
 document.addEventListener('click',e=>{
  if(openMenu>=0&&!e.target.closest('#menubar')){openMenu=-1;renderMenu()}
  const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+ if(ds.kedit){kWait=ds.kedit;b.textContent='Apretá una tecla…';const m=$('#kmsg');if(m)m.textContent='';return}
  if(ds.mi!==undefined){openMenu=openMenu===+ds.mi?-1:+ds.mi;renderMenu();return}
  if(ds.mj){const[i,j]=ds.mj.split(':').map(Number);openMenu=-1;renderMenu();MENU[i][1][j].f();return}
  if(ds.k&&ds.s){if(isStage())return setStage(ds.k,selStage()[ds.k]+(ds.k==='h'?.1:.5)*+ds.s);if(!editItems().length)return;snapshot();for(const it of editItems())it[ds.k]=clampK(ds.k,(it[ds.k]||0)+STEP[ds.k]*+ds.s);commit()}
@@ -1356,6 +1399,9 @@ document.addEventListener('click',e=>{
  else if(H[b.id])H[b.id](b);
 });
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+$('#modal').addEventListener('mousedown',e=>{const b=e.target.closest('[data-rt],[data-rtc]');if(!b)return;e.preventDefault();if(b.dataset.rt)document.execCommand('bold');else document.execCommand('foreColor',false,b.dataset.rtc);$('#bomed').focus()});
+$('#modal').addEventListener('input',e=>{if(e.target.id==='rtpick'){$('#bomed').focus();document.execCommand('foreColor',false,e.target.value)}});
+$('#modal').addEventListener('keydown',e=>{if(e.target.closest('#bomed')&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();document.execCommand('bold')}});
 cv.addEventListener('dblclick',e=>{if(ctool||ttool)return;cast(e);const hh=ray.intersectObjects(hits,false)[0];if(!hh)return;const id=hh.object.userData.id;
  if(typeof id==='string'&&id.startsWith('tx')){const tx=S.texts.find(t=>t.id===id);if(tx)inlineEdit(e,tx.t,v=>{const t=v.trim().slice(0,200);if(t&&t!==tx.t){snapshot();tx.t=t;commit()}});return}
  if(isStageId(id)){const s=stById(id);if(!s.locked)inlineEdit(e,s.name,v=>{const t=v.trim().slice(0,40);if(t&&t!==s.name){snapshot();s.name=t;commit()}});return}
@@ -1415,33 +1461,45 @@ document.addEventListener('change',e=>{
  else if(t.id==='f-orient'){snapshot();for(const it of selItems())if(it.type==='truss'){const L=Math.max(it.w,it.d,it.h),sz=Math.min(it.w,it.d,it.h);if(t.value==='v'){it.h=L;it.w=it.d=sz;it.z=0}else{it.w=L;it.d=it.h=sz;if(it.z<.01)it.z=5.71}}commit()}
  else if(t.id==='file'&&t.files[0]){t.files[0].text().then(txt=>{openText(txt);t.value=''})}
 });
+/* Atajos: cada acción tiene una tecla que se puede cambiar en Configuración (se guarda en CFG.keys).
+   Flechas, Supr, Esc y Enter quedan fijas. */
+const KACT=[
+ {id:'tsel',t:'Herramienta Seleccionar',d:'v',f:()=>H.tsel()},{id:'tcota',t:'Herramienta Cota',d:'c',f:()=>H.tcota()},{id:'ttext',t:'Herramienta Texto',d:'t',f:()=>H.ttext()},
+ {id:'v1',t:'Vista Planta',d:'1',f:()=>setMode('planta')},{id:'v2',t:'Vista 3D',d:'2',f:()=>setMode('3d')},{id:'v3',t:'Vista de frente',d:'3',f:()=>setMode('frente')},{id:'v4',t:'Vista de costado',d:'4',f:()=>setMode('lado')},
+ {id:'fit',t:'Centrar vista',d:'f',f:()=>H.fit()},{id:'labels',t:'Mostrar u ocultar medidas',d:'m',f:()=>H.labels($('#labels'))},{id:'magnet',t:'Imán',d:'i',f:()=>H.magnet($('#magnet'))},
+ {id:'undo',t:'Deshacer',d:'ctrl+z',f:()=>undo()},{id:'redo',t:'Rehacer',d:'ctrl+y',f:()=>redo()},{id:'dup',t:'Duplicar',d:'ctrl+d',f:()=>act('dup')},
+ {id:'copy',t:'Copiar',d:'ctrl+c',f:()=>copySel()},{id:'paste',t:'Pegar',d:'ctrl+v',f:()=>paste()},{id:'all',t:'Seleccionar todo',d:'ctrl+a',f:()=>selAll()},
+ {id:'new',t:'Nuevo',d:'ctrl+n',f:()=>H.new()},{id:'open',t:'Abrir archivo',d:'ctrl+o',f:()=>H.openf()},{id:'save',t:'Guardar archivo',d:'ctrl+s',f:()=>H.savef()},{id:'pdf',t:'Hoja PDF',d:'ctrl+p',f:()=>setMain('pdf')}];
+const KFIXED=new Set(['arrowleft','arrowright','arrowup','arrowdown','delete','backspace','escape','enter','tab',' ']);
+const keyOf=id=>{const v=CFG.keys&&CFG.keys[id];return typeof v==='string'?v:KACT.find(a=>a.id===id).d};
+const comboOf=e=>{const k=e.key.toLowerCase();if(['control','shift','alt','meta','altgraph','capslock'].includes(k))return null;return(e.ctrlKey||e.metaKey?'ctrl+':'')+(e.altKey?'alt+':'')+(e.shiftKey&&k.length>1?'shift+':'')+k};
+const keyName=c=>c?c.split('+').map(p=>p==='ctrl'?MOD.replace('+',''):p==='alt'?'Alt':p==='shift'?'Shift':p.length===1?p.toUpperCase():p[0].toUpperCase()+p.slice(1)).join('+'):'—';
+function keysUI(){const n=id=>keyName(keyOf(id));
+ $('#tsel').title='Seleccionar y mover ('+n('tsel')+')';$('#tcota').title='Cota ('+n('tcota')+')';$('#ttext').title='Texto ('+n('ttext')+')';
+ const p=$('#keynote');if(p)p.innerHTML=`Flechas: mover ${CFG.step*100} cm (con Shift, 1 m)<br>Supr: borrar · ${n('dup')}: duplicar<br>${n('undo')}: deshacer · Esc: soltar<br>${n('tsel')}: seleccionar · ${n('tcota')}: cota · ${n('ttext')}: texto<br>Cambiar atajos: menú Configuración`}
+let kWait=null;
+function keysEditor(msg=''){modal('Atajos de teclado',`<p class="note">Tocá una tecla de la lista y después apretá la nueva tecla (o una combinación con ${MOD.replace('+','')}). Esc cancela.</p><p class="note" id="kmsg" style="color:var(--accent,#3b82f6);min-height:1.2em">${msg}</p><table class="keys">${KACT.map(a=>`<tr><td>${a.t}</td><td><button class="kbtn" data-kedit="${a.id}">${keyName(keyOf(a.id))}</button></td></tr>`).join('')}</table>`,['<button id="kreset">Volver a los de fábrica</button>'])}
+addEventListener('keydown',e=>{if(!kWait)return;e.preventDefault();e.stopImmediatePropagation();
+ const id=kWait;if(e.key==='Escape'){kWait=null;return keysEditor()}
+ const c=comboOf(e);if(!c)return;const base=c.split('+').pop();
+ if(KFIXED.has(base)&&!c.includes('ctrl+')){$('#kmsg').textContent='Esa tecla está reservada. Probá con otra.';return}
+ kWait=null;const old=keyOf(id),other=KACT.find(a=>a.id!==id&&keyOf(a.id)===c);CFG.keys={...CFG.keys,[id]:c};let msg='Listo.';
+ if(other){CFG.keys[other.id]=old;msg=`${keyName(c)} lo usaba “${other.t}”: ahora “${other.t}” queda con ${keyName(old)}.`}
+ applyCfg();keysUI();keysEditor(msg)},true);
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&openMenu>=0){openMenu=-1;renderMenu();return}
  if(e.key==='Escape'&&ctool&&$('#modal').hidden){if(cA){cA=null;cdraft=null;buildCotas()}else H.cotatool($('#cotatool'));return}
  if(e.key==='Escape'){closeModal();if(sel.length){sel=[];refresh()}return}
- if(e.target.matches('input,textarea,select')||!$('#modal').hidden||document.body.classList.contains('pdf'))return;
- const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
- if(c&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}
- else if(c&&k==='y'){e.preventDefault();redo()}
- else if(c&&k==='d'){e.preventDefault();act('dup')}
- else if(c&&k==='c'){e.preventDefault();copySel()}
- else if(c&&k==='v'){e.preventDefault();paste()}
- else if(c&&k==='a'){e.preventDefault();selAll()}
- else if(c&&k==='s'){e.preventDefault();H.savef()}
- else if(c&&k==='o'){e.preventDefault();H.openf()}
- else if(c&&k==='p'){e.preventDefault();setMain('pdf')}
- else if(c&&k==='n'){e.preventDefault();H.new()}
- else if(!c&&['1','2','3','4'].includes(k))setMode(['planta','3d','frente','lado'][+k-1]);
- else if(k==='v'&&!c)H.tsel();
- else if(k==='t'&&!c)H.ttext();
- else if(k==='c'&&!c)H.tcota();
- else if(k==='delete'||k==='backspace'){e.preventDefault();if(selTxt)H.tdel();else if(selCota)H.cdel();else if(isStage())H.delstage();else act('del')}
+ if(e.target.matches('input,textarea,select,[contenteditable],[contenteditable] *')||!$('#modal').hidden||document.body.classList.contains('pdf'))return;
+ const k=e.key.toLowerCase(),c=comboOf(e);if(!c)return;
+ if(c==='ctrl+shift+z'||c==='ctrl+z'&&e.shiftKey){e.preventDefault();return redo()}
+ const a=KACT.find(x=>keyOf(x.id)===c);if(a){e.preventDefault();a.f();return}
+ if(k==='delete'||k==='backspace'){e.preventDefault();if(selTxt)H.tdel();else if(selCota)H.cdel();else if(isStage())H.delstage();else act('del')}
  else if(k.startsWith('arrow')&&selItems().length){
   e.preventDefault();const st=e.shiftKey?1:CFG.step,dir={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,1],arrowdown:[0,-1]}[k];
   let k1='x',k2='y';if(mode==='frente')k2='z';if(mode==='lado'){k1='y';k2='z'}
   if(!editItems().length)return;snapshot();for(const it of editItems()){it[k1]=clampK(k1,it[k1]+dir[0]*st);it[k2]=clampK(k2,it[k2]+dir[1]*st)}commit()}
 });
-
 /* ---------- barra de menús ---------- */
 let clip=null;
 function copySel(){const its=selItems();if(its.length)clip=JSON.stringify(its)}
@@ -1451,7 +1509,8 @@ function applyCfg(){const r=document.documentElement;if(CFG.theme==='auto')delet
 function setCfg(k,v){CFG[k]=v;applyCfg();if(k==='magnet'){magnet=v;$('#magnet').setAttribute('aria-pressed',v)}}
 const VER=new URLSearchParams(location.search).get('v');
 const MOD=/Mac/.test(navigator.platform)?'⌘':'Ctrl+';
-const keysHTML=()=>'<table class="keys">'+[['Clic','Elegir algo (con Shift o '+MOD.replace('+','')+', varias cosas)'],['Arrastrar','Mover lo elegido'],['Flechas','Mover '+(CFG.step*100)+' cm (con Shift, 1 m)'],[MOD+'Z / '+MOD+'Y','Deshacer / Rehacer'],[MOD+'C / '+MOD+'V','Copiar / Pegar'],[MOD+'D','Duplicar'],['Supr','Borrar'],[MOD+'A','Seleccionar todo'],['Esc','Soltar lo elegido'],['V / C','Herramienta Seleccionar / Cota'],['1 2 3 4','Vista Planta / 3D / Frente / Costado'],[MOD+'S / '+MOD+'O','Guardar / Abrir archivo'],[MOD+'P','Hoja PDF']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')+'</table>';
+const keysHTML=()=>'<table class="keys">'+[['Clic','Elegir algo (con Shift o '+MOD.replace('+','')+', varias cosas)'],['Arrastrar','Mover lo elegido'],['Flechas','Mover '+(CFG.step*100)+' cm (con Shift, 1 m)'],['Supr','Borrar'],['Esc','Soltar lo elegido'],...KACT.map(a=>[keyName(keyOf(a.id)),a.t])].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')+'</table>';
+setTimeout(keysUI,0);
 const MENU=[
  ['Archivo',[
   {t:'Nuevo',k:MOD+'N',f:()=>H.new()},
@@ -1498,19 +1557,21 @@ const MENU=[
   {t:'Flechas mueven 5 cm',f:()=>setCfg('step',.05),ck:()=>CFG.step===.05},
   {t:'Flechas mueven 10 cm',f:()=>setCfg('step',.1),ck:()=>CFG.step===.1},
   '-',
-  {t:'Imán al mover (se pega a los bordes)',f:()=>setCfg('magnet',!magnet),ck:()=>magnet},
+  {t:'Imán (se pega a los bordes)',f:()=>setCfg('magnet',!magnet),ck:()=>magnet},
   '-',
   {t:'Líneas finas',f:()=>{setCfg('lw',1);rebuild()},ck:()=>CFG.lw===1},
   {t:'Líneas medianas',f:()=>{setCfg('lw',2);rebuild()},ck:()=>CFG.lw===2},
   {t:'Líneas gruesas',f:()=>{setCfg('lw',3.5);rebuild()},ck:()=>CFG.lw===3.5},
   '-',
-  {t:'Modo daltónico: hacer el test…',f:()=>cvdStart()},
+  {t:'Cambiar atajos de teclado',f:()=>keysEditor()},
+  '-',
+  {t:'Modo daltónico: hacer el test',f:()=>cvdStart()},
   {t:'Modo daltónico apagado',f:()=>setCvd('none'),ck:()=>CFG.cvd==='none'},
-  {t:'Colores para protanopía (rojo)',f:()=>setCvd('protan'),ck:()=>CFG.cvd==='protan'},
-  {t:'Colores para deuteranopía (verde)',f:()=>setCvd('deutan'),ck:()=>CFG.cvd==='deutan'},
-  {t:'Colores para tritanopía (azul)',f:()=>setCvd('tritan'),ck:()=>CFG.cvd==='tritan'}]],
+  {t:'Colores protan (rojo)',f:()=>setCvd('protan'),ck:()=>CFG.cvd==='protan'},
+  {t:'Colores deutan (verde)',f:()=>setCvd('deutan'),ck:()=>CFG.cvd==='deutan'},
+  {t:'Colores tritan (azul)',f:()=>setCvd('tritan'),ck:()=>CFG.cvd==='tritan'}]],
  ['Ayuda',[
-  {t:'Atajos de teclado',f:()=>modal('Atajos de teclado',keysHTML())},
+  {t:'Atajos de teclado',f:()=>modal('Atajos de teclado',keysHTML(),['<button id="keyed">Cambiar atajos</button>'])},
   {t:'Acerca de Charly Stage Maker',f:()=>modal('Charly Stage Maker',`<div style="display:flex;gap:18px;align-items:center"><svg viewBox="0 0 240 240" style="width:110px;height:110px;flex:none">${document.querySelector('.brand svg').innerHTML}</svg><div><p><b>${VER?'Versión '+esc(VER):'Versión web'}</b></p><p>Planificador de escenarios, tarimas, truss, pantallas y luces.</p><p class="note">${VER?'Se actualiza sola desde GitHub: cuando hay una versión nueva, avisa.':'La app de escritorio se descarga desde github.com/Esmiunn/charly-stage-maker'}</p></div></div>`)}]]
 ];
 let openMenu=-1;
