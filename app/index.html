@@ -1285,7 +1285,7 @@ function canvasPen(x){const F=(s,b)=>x.font=`${b?700:400} ${s}px "Atkinson Hyper
  poly(p,fl,s,lw){x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();if(fl){x.fillStyle=fl;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw||.3;x.lineJoin='round';x.stroke()}},
  line(a,b,c,d,s,lw){x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.strokeStyle=s;x.lineWidth=lw||.3;x.stroke()},
  circle(cx,cy,r,fl,s,lw){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);if(fl){x.fillStyle=fl;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw||.3;x.stroke()}},
- text(t,X,Y,sz,b,col='#111111',al='left'){F(sz,b);x.fillStyle=col;x.textAlign=al;x.fillText(t,X,Y);x.textAlign='left'},
+ text(t,X,Y,sz,b,col='#111111',al='left',halo){F(sz,b);x.textAlign=al;if(halo){x.lineJoin='round';x.lineWidth=sz*.32;x.strokeStyle=halo;x.strokeText(t,X,Y)}x.fillStyle=col;x.fillText(t,X,Y);x.textAlign='left'},
  tw(t,sz,b){F(sz,b);return x.measureText(t).width},
  image(c,X,Y,w,h){x.drawImage(c,X,Y,w,h)},
  clip(X,Y,w,h,fn){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();fn();x.restore()}}}
@@ -1294,7 +1294,7 @@ function pdfPen(doc){const st=(fl,s)=>fl&&s?'FD':fl?'F':'S',col=(fl,s,lw)=>{if(f
  poly(p,fl,s,lw){col(fl,s,lw);doc.setLineJoin('round');const d=p.slice(1).map((q,i)=>[q[0]-p[i][0],q[1]-p[i][1]]);doc.lines(d,p[0][0],p[0][1],[1,1],st(fl,s),true)},
  line(a,b,c,d,s,lw){col(null,s,lw);doc.line(a,b,c,d)},
  circle(cx,cy,r,fl,s,lw){col(fl,s,lw);doc.circle(cx,cy,r,st(fl,s))},
- text(t,X,Y,sz,b,c='#111111',al='left'){font(sz,b);doc.setTextColor(c);doc.text(PDF_SAFE(t),X,Y,{align:al})},
+ text(t,X,Y,sz,b,c='#111111',al='left',halo){font(sz,b);if(halo){doc.setDrawColor(halo);doc.setLineWidth(sz*.32);doc.setLineJoin('round');doc.text(PDF_SAFE(t),X,Y,{align:al,renderingMode:'stroke'});doc.setLineJoin('miter')}doc.setTextColor(c);doc.text(PDF_SAFE(t),X,Y,halo?{align:al,renderingMode:'fill'}:{align:al})},
  tw(t,sz,b){font(sz,b);return doc.getTextWidth(PDF_SAFE(t))},
  image(c,X,Y,w,h){doc.addImage(c.toDataURL('image/png'),'PNG',X,Y,w,h)},
  clip(X,Y,w,h,fn){doc.saveGraphicsState();doc.rect(X,Y,w,h,null);doc.clip();doc.discardPath();fn();doc.restoreGraphicsState()}}}
@@ -1330,7 +1330,7 @@ function drawPlan(P,ax,ay,aw,ah,s,cx,cy){
   if(S.sheet.cotas)for(const ct of S.cotas){const a=[X(ct.a[0]),Y(ct.a[1])],b=[X(ct.b[0]),Y(ct.b[1])],len=Math.hypot(ct.b[0]-ct.a[0],ct.b[1]-ct.a[1]);if(len<.01)continue;
    const dx=b[0]-a[0],dy=b[1]-a[1],dl=Math.hypot(dx,dy),ux=dx/dl,uy=dy/dl;let nx=-uy,ny=ux;if(ny>0||(Math.abs(ny)<1e-6&&nx<0)){nx=-nx;ny=-ny}const cc=ct.c||cvdCol('cota'),cl=.22*(ct.lw||CFG.lw),ts=ct.s||1;
    P.line(a[0],a[1],b[0],b[1],cc,cl);for(const p of[a,b]){P.line(p[0]-nx*1.2,p[1]-ny*1.2,p[0]+nx*1.2,p[1]+ny*1.2,cc,cl);P.line(p[0]-(ux+nx)*.6,p[1]-(uy+ny)*.6,p[0]+(ux+nx)*.6,p[1]+(uy+ny)*.6,cc,cl)}
-   P.text(fmt(len)+' m',(a[0]+b[0])/2+nx*(1+1.2*ts),(a[1]+b[1])/2+ny*(1+1.2*ts)+.8*ts,2.4*ts,true,cc,'center')}
+   P.text(fmt(len)+' m',(a[0]+b[0])/2+nx*(1+1.2*ts),(a[1]+b[1])/2+ny*(1+1.2*ts)+.8*ts,2.4*ts,true,cc,'center','#ffffff')}
   for(const tx of S.texts||[]){if(tx.hidden)continue;const sz=Math.max(1.5,tx.s*k*.75);P.text(String(tx.t).replace(/\n/g,' '),X(tx.x),Y(tx.y)+sz*.35,sz,true,'#111111','center')}
  })}
 function drawSheet(P,W,H){
