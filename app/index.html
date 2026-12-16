@@ -489,7 +489,8 @@ const sky=(()=>{const c=document.createElement('canvas');c.width=2;c.height=256;
 const WHITE=new THREE.Color(0xffffff);
 const INDOOR=new THREE.Color(0x1b1e24);
 const indoor=()=>S.venue==='arena'||S.venue==='micro';
-function applyEnv(m){const flat=m!=='3d';scene.background=flat?WHITE:indoor()?INDOOR:sky;floor.visible=!flat;floor.material.color.set(indoor()?0x3a3e45:0x6a9a48);grid.visible=flat;sun.castShadow=!flat;view.style.background=flat?'#fff':indoor()?'#1b1e24':'#a8d0f3'}
+// cielo y pasto siempre iguales; en L2 y Newell's solo cambia el piso dentro del lugar (lo dibuja buildVenue)
+function applyEnv(m){const flat=m!=='3d';scene.background=flat?WHITE:sky;floor.visible=!flat;floor.material.color.set(0x6a9a48);grid.visible=flat;sun.castShadow=!flat;view.style.background=flat?'#fff':'#a8d0f3'}
 const stageG=new THREE.Group(),itemsG=new THREE.Group(),cotaG=new THREE.Group(),venueG=new THREE.Group();scene.add(stageG,itemsG,cotaG,venueG);
 
 const persp=new THREE.PerspectiveCamera(45,1,0.1,800),orth=new THREE.OrthographicCamera(-10,10,10,-10,0.1,800);
