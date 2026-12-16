@@ -15,58 +15,59 @@
   <circle cx="223" cy="120" r="4" fill="#fff"/>
   <circle cx="120" cy="120" r="88" fill="#fff"/>
   <g clip-path="url(#cb-in)">
-  <g transform="translate(120 127) scale(.97) translate(-120 -120)" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <!-- remera gris -->
-    <path d="M18 252 C28 194 76 180 120 180 C164 180 212 194 222 252 Z" fill="#5f656d"/>
-    <path d="M98 182 Q120 200 142 182" fill="none" stroke="#454a51"/>
+  <g transform="translate(120 126) scale(.96) translate(-120 -120)" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- remera negra -->
+    <path d="M14 254 C24 196 74 182 120 182 C166 182 216 196 226 254 Z" fill="#222326"/>
     <!-- cuello -->
-    <path d="M100 162 L100 184 Q120 195 140 184 L140 162 Z" fill="#E0AA84"/>
+    <path d="M98 160 L98 186 Q120 197 142 186 L142 160 Z" fill="#EBB79C"/>
+    <path d="M96 186 Q120 200 144 186" fill="none" stroke="#3a3b40" stroke-width="3"/>
     <!-- orejas -->
-    <ellipse cx="66" cy="122" rx="9" ry="14" fill="#EDBE9A"/>
-    <ellipse cx="174" cy="122" rx="9" ry="14" fill="#EDBE9A"/>
-    <!-- cara redonda, ancha abajo -->
-    <path d="M68 106 C68 78 90 64 120 64 C150 64 172 78 172 106 C174 142 160 176 120 179 C80 176 66 142 68 106 Z" fill="#EDBE9A"/>
-    <!-- costados cortos con canas -->
-    <path d="M68 112 C66 98 68 88 74 80 L81 95 C77 100 73 106 72 114 Z" fill="#4e4e54"/>
-    <path d="M172 112 C174 98 172 88 166 80 L159 95 C163 100 167 106 168 114 Z" fill="#4e4e54"/>
-    <!-- pelo con rulos, volumen arriba -->
-    <path d="M72 90 C62 70 70 48 86 44 C86 32 100 24 112 30 C120 20 140 22 146 34 C160 32 172 46 170 62 C178 72 174 84 168 90 C160 82 150 80 140 83 C130 77 110 77 100 83 C90 79 80 82 72 90 Z" fill="#45454b"/>
-    <g fill="none" stroke-width="2.6">
-      <path d="M80 66 q6 -10 13 -4 q6 -10 13 -4 q6 -9 12 -3" stroke="#9b9ba3"/>
-      <path d="M96 46 q6 -9 13 -3 q6 -9 13 -2" stroke="#b9b9c0"/>
-      <path d="M126 50 q6 -9 13 -3 q5 -8 11 -1" stroke="#9b9ba3"/>
-      <path d="M134 70 q6 -8 12 -2 q5 -7 11 0" stroke="#b9b9c0"/>
-      <path d="M100 74 q5 -6 10 -2" stroke="#8a8a92"/>
+    <ellipse cx="64" cy="120" rx="9" ry="14" fill="#F4C9AE"/>
+    <ellipse cx="176" cy="120" rx="9" ry="14" fill="#F4C9AE"/>
+    <!-- cara redonda y llena -->
+    <path d="M66 104 C66 76 90 62 120 62 C150 62 174 76 174 104 C176 144 160 178 120 180 C80 178 64 144 66 104 Z" fill="#F4C9AE"/>
+    <!-- barba de un par de días en los cachetes -->
+    <path d="M70 128 C74 156 92 176 120 178 C148 176 166 156 170 128 C162 150 146 162 120 164 C94 162 78 150 70 128 Z" fill="#c9b4a6" stroke="none" opacity=".45"/>
+    <!-- costados cortos plateados -->
+    <path d="M66 110 C64 96 66 86 72 78 L80 92 C76 98 72 104 71 112 Z" fill="#8e8f95"/>
+    <path d="M174 110 C176 96 174 86 168 78 L160 92 C164 98 168 104 169 112 Z" fill="#8e8f95"/>
+    <!-- pelo canoso corto, con volumen y peinado para arriba -->
+    <path d="M70 88 C62 66 74 46 92 44 C96 32 112 28 124 34 C136 26 154 32 158 44 C172 48 178 64 172 86 C164 76 152 72 142 76 C130 70 108 70 98 76 C88 72 78 76 70 88 Z" fill="#a9aab0"/>
+    <g fill="none" stroke-width="2.4">
+      <path d="M84 62 q8 -12 18 -6 q8 -12 18 -5" stroke="#d6d7dc"/>
+      <path d="M118 48 q8 -10 18 -4 q7 -8 15 -1" stroke="#e3e4e8"/>
+      <path d="M90 74 q6 -6 12 -3" stroke="#6e6f75"/>
+      <path d="M134 68 q8 -8 16 -2 q5 -4 10 2" stroke="#d6d7dc"/>
+      <path d="M100 52 q4 -6 9 -5" stroke="#6e6f75"/>
     </g>
     <!-- cachetes -->
-    <circle cx="88" cy="134" r="9" fill="#F2A48A" stroke="none" opacity=".5"/>
-    <circle cx="152" cy="132" r="10" fill="#F2A48A" stroke="none" opacity=".55"/>
-    <!-- cejas gruesas -->
-    <path d="M84 101 Q96 94 110 100" fill="none" stroke="#2b2b2e" stroke-width="6"/>
-    <path d="M130 100 Q144 94 156 101" fill="none" stroke="#2b2b2e" stroke-width="6"/>
-    <!-- ojo sonriente (entrecerrado) -->
-    <path d="M89 115 Q99 109 109 115 Q99 119 89 115 Z" fill="#fff" stroke-width="2.4"/>
-    <circle cx="99.5" cy="114.6" r="3.4" fill="#4a2a1a" stroke="none"/>
-    <circle cx="100.7" cy="113.4" r="1" fill="#fff" stroke="none"/>
-    <path d="M90 119.5 Q99 124 108 119.5" fill="none" stroke-width="2"/>
+    <circle cx="86" cy="134" r="10" fill="#F09C8A" stroke="none" opacity=".45"/>
+    <circle cx="154" cy="132" r="11" fill="#F09C8A" stroke="none" opacity=".5"/>
+    <!-- cejas -->
+    <path d="M83 100 Q96 94 110 99" fill="none" stroke="#6a6a70" stroke-width="5"/>
+    <path d="M130 99 Q144 94 157 100" fill="none" stroke="#6a6a70" stroke-width="5"/>
+    <!-- ojo sonriente, claro -->
+    <path d="M88 115 Q99 108 110 115 Q99 120 88 115 Z" fill="#fff" stroke-width="2.4"/>
+    <circle cx="99.5" cy="114.5" r="3.6" fill="#5b88a8" stroke="none"/>
+    <circle cx="99.5" cy="114.5" r="1.6" fill="#1a1a1a" stroke="none"/>
+    <circle cx="100.8" cy="113.2" r=".9" fill="#fff" stroke="none"/>
+    <path d="M89 120 Q99 125 109 120" fill="none" stroke-width="2"/>
+    <path d="M84 116 l-5 -2 M84 120 l-5 1" fill="none" stroke-width="1.8"/>
     <!-- ojo guiñado -->
-    <path d="M131 117 Q141 109 151 117" fill="none" stroke-width="3.6"/>
-    <path d="M153 112 l6 -3 M154 118 l6 1" fill="none" stroke-width="2"/>
-    <!-- nariz ancha -->
-    <path d="M116 116 Q110 131 112 138 Q120 145 129 139 Q131 135 127 132" fill="none" stroke-width="3"/>
-    <!-- barba entrecana: sombra en la mandíbula -->
-    <path d="M70 128 C72 152 88 176 120 179 C152 176 168 152 170 128 C164 150 150 164 140 168 Q120 172 100 168 C90 164 76 150 70 128 Z" fill="#7d7d84" stroke="none" opacity=".55"/>
-    <!-- barba del mentón, llena -->
-    <path d="M93 148 Q92 174 106 184 Q120 192 134 184 Q148 174 147 148 Q140 164 120 166 Q100 164 93 148 Z" fill="#6b6b72"/>
-    <!-- mancha blanca al centro del mentón -->
-    <path d="M110 170 Q120 168 130 170 Q130 182 120 186 Q110 182 110 170 Z" fill="#e8e8eb" stroke="none"/>
-    <g fill="none" stroke="#d4d4d8" stroke-width="1.8">
-      <path d="M101 166 l2 5"/><path d="M139 166 l-2 5"/><path d="M96 156 l2 4"/><path d="M144 156 l-2 4"/>
+    <path d="M131 117 Q142 109 153 117" fill="none" stroke-width="3.6"/>
+    <path d="M155 112 l6 -3 M156 118 l6 1" fill="none" stroke-width="2"/>
+    <!-- nariz -->
+    <path d="M117 114 Q111 130 113 137 Q120 143 128 138 Q130 134 126 131" fill="none" stroke-width="3"/>
+    <!-- bigote canoso -->
+    <path d="M98 150 Q108 141 120 145 Q132 141 142 150 Q133 155 120 152 Q107 155 98 150 Z" fill="#9c9ca2"/>
+    <!-- sonrisa -->
+    <path d="M104 157 Q121 166 138 156" fill="none" stroke="#5a2a20" stroke-width="3"/>
+    <!-- candado: perilla canosa en el mentón (más clara al centro) -->
+    <path d="M98 152 Q97 158 100 166 Q108 180 120 181 Q132 180 140 166 Q143 158 142 152 Q138 160 140 164 Q132 172 120 172 Q108 172 100 164 Q102 160 98 152 Z" fill="#a3a3a9"/>
+    <path d="M108 168 Q120 172 132 168 Q130 179 120 180 Q110 179 108 168 Z" fill="#e2e2e6" stroke="none"/>
+    <g fill="none" stroke="#7a7a80" stroke-width="1.6">
+      <path d="M103 168 l2 4"/><path d="M137 168 l-2 4"/><path d="M114 175 l1 3"/><path d="M126 175 l-1 3"/>
     </g>
-    <!-- bigote tupido -->
-    <path d="M96 150 Q107 140 120 145 Q133 140 144 150 Q134 156 120 152 Q106 156 96 150 Z" fill="#55555b"/>
-    <!-- sonrisa cerrada -->
-    <path d="M106 158 Q121 164 138 155" fill="none" stroke="#3a2020" stroke-width="3"/>
   </g>
   </g>
   <circle cx="120" cy="120" r="88" fill="none" stroke="#1a1a1a" stroke-width="3"/>
