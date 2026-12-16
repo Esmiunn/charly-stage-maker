@@ -42,7 +42,27 @@ aside section{margin-bottom:24px}
 .toolsel button{box-shadow:none;border-color:transparent}
 .toolsel svg{width:22px;height:18px}
 .toolsel button{padding:0 10px;min-width:44px;justify-content:center}
-.toolsel button[aria-pressed="false"] .tl{display:none}
+.toolsel button{gap:0}
+.toolsel .tl{display:inline-block;overflow:hidden;white-space:nowrap;max-width:var(--w,6em);margin-left:7px;opacity:1}
+.toolsel button[aria-pressed="false"] .tl{max-width:0;margin-left:0;opacity:0}
+/* Animaciones */
+@media (prefers-reduced-motion:no-preference){
+ button,.btn,.mtop{transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .12s}
+ button:active:not(:disabled){transform:scale(.96)}
+ .toolsel .tl{transition:max-width .28s cubic-bezier(.2,.8,.2,1),margin-left .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+ .toolsel button[aria-pressed="true"] svg{animation:csmPop .3s cubic-bezier(.2,.8,.2,1)}
+ .mdrop{animation:csmDrop .16s cubic-bezier(.2,.8,.2,1);transform-origin:top left}
+ #modal:not([hidden]){animation:csmFade .18s ease-out}
+ #modal:not([hidden]) .box{animation:csmBox .24s cubic-bezier(.2,.8,.2,1)}
+ [data-pane]:not([hidden]),#addbtns:not([hidden]),#addext:not([hidden]),#tprops:not([hidden]){animation:csmIn .22s ease-out}
+ #hint{transition:opacity .2s}
+ body.pdf #sheetv,body.pdf #sheetf{animation:csmIn .25s ease-out}
+}
+@keyframes csmPop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:none}}
+@keyframes csmDrop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes csmFade{from{opacity:0}to{opacity:1}}
+@keyframes csmBox{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes csmIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #msg{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;color:#444;pointer-events:none;padding:20px;text-align:center}
 .add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .add button{flex-direction:column;min-height:84px;gap:6px;font-size:15px}
@@ -1316,6 +1336,7 @@ function cvdAnswer(same){cvdQ.same[cvdQ.i]=same;cvdQ.i++;if(cvdQ.i<CVD_Q.length)
  if(r==='none')return modal('Test de colores',`<p>Según tus respuestas, tenés <b>${CVD_NAME.none}</b>. No hace falta cambiar los colores.</p>${warn}<p class="note">Igual podés elegir un modo a mano en Configuración.</p>`,['<button id="cvdRetry">Repetir el test</button>']);
  modal('Test de colores',`<p>Según tus respuestas, puede ser <b>${CVD_NAME[r]}</b>.</p><p>Puedo cambiar los colores del dibujo (paleta de objetos, cotas, selección y marcas) por unos que se distinguen mejor. El resto de la app queda igual.</p>${warn}`,['<button id="cvdRetry">Repetir el test</button>','<button class="primary" id="cvdApply">Usar estos colores</button>'])}
 function setCvd(v){CFG.cvd=CVD_COL[v]?v:'none';applyCfg();selMat.color.set(cvdCol('sel'));paintColors();rebuild();fillProps()}
+$$('.toolsel .tl').forEach(s=>s.style.setProperty('--w',Math.ceil(s.scrollWidth+2)+'px'));
 function setTT(v){ttool=v;$('#ttext').setAttribute('aria-pressed',v);$('#tsel').setAttribute('aria-pressed',!v&&!ctool);$('#hint').textContent=v?'Texto: clic donde va el texto · Doble clic para cambiarlo':hintTxt[mode];cv.style.cursor=v?'text':''}
 const H={
  undo,redo,
